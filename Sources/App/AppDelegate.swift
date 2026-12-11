@@ -6,9 +6,16 @@ import HelperKit
 
 @main
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
-    private var windowController: MainWindowController!
+    /// nil until the full window is first requested; the app starts in the menu bar only
+    private var loadedWindowController: MainWindowController?
+    private var windowController: MainWindowController {
+        if let loaded = loadedWindowController { return loaded }
+        let fresh = MainWindowController()
+        loadedWindowController = fresh
+        return fresh
+    }
     /// okno główne dla skrótu globalnego
-    var mainWindow: NSWindow? { windowController?.window }
+    var mainWindow: NSWindow? { loadedWindowController?.window }
     private var statusItem: StatusItemController!
     private let observers = ObserverBag()
 
@@ -17,15 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
-        app.setActivationPolicy(.regular)
+        app.setActivationPolicy(.accessory)
         app.run()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         ThemeManager.shared.setAppTheme(ThemeManager.shared.appTheme)   // ustawia NSAppearance zgodnie z zapisanym motywem
         buildMenu()
-        windowController = MainWindowController()
-        windowController.showWindow(nil)
         statusItem = StatusItemController()
         WidgetManager.shared.restore()
         Hotkey.shared.apply()
@@ -50,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             if alert.runModal() == .alertFirstButtonReturn { SMAppService.openSystemSettingsLoginItems() }
         }
         Monitor.shared.start()
-        NSApp.activate(ignoringOtherApps: true)
+        windowVisibilityChanged()
         if CommandLine.arguments.contains("-registerHelper") {
             HelperClient.shared.updateHelper()
         }
@@ -64,16 +69,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// Zmiana języka w locie: menu, ikona w pasku menu i całe okno budowane są od nowa,
     /// bo etykiety są ustawiane przy tworzeniu widoków. Strona i ramka okna zostają te same.
     @objc private func rebuildForLanguage() {
-        let page = windowController?.content.current ?? 0
-        let wasVisible = windowController?.window?.isVisible ?? true
         buildMenu()
         statusItem = StatusItemController()
-        let old = windowController
+        guard let old = loadedWindowController else { return }
+        let page = old.content.current
+        let wasVisible = old.window?.isVisible ?? true
         let fresh = MainWindowController()
-        windowController = fresh
+        loadedWindowController = fresh
         if wasVisible { fresh.showWindow(nil) }
         fresh.selectPage(max(0, page))
-        old?.close()
+        old.close()
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -84,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let helper = HelperClient.shared
         if helper.isEnabled || helper.updating || helper.requiresApproval { Prefs.shared.alwaysAdmin = false; return }
         if Prefs.shared.alwaysAdmin { relaunchAsAdmin(); return }
-        guard !UserDefaults.standard.bool(forKey: "adminAsked") else { return }
+        guard Prefs.shared.askAdmin else { return }
         let alert = NSAlert()
         alert.messageText = L("Uruchomić z uprawnieniami administratora?")
         alert.informativeText = L("macOS udostępnia CPU, pamięć i wątki procesów innych użytkowników oraz liczniki energii CPU / GPU / Neural Engine tylko procesom z uprawnieniami administratora. Bez nich te pola pokażą „Brak dostępu”.\n\nPo kliknięciu „Uruchom jako administrator” system poprosi o hasło w standardowym oknie macOS i aplikacja uruchomi się ponownie.")
@@ -187,7 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case #selector(runAsAdmin(_:)):
             return !Monitor.isRoot
         case #selector(selectPage(_:)):
-            item.state = windowController?.content.current == item.tag ? .on : .off
+            item.state = loadedWindowController?.content.current == item.tag ? .on : .off
         default: break
         }
         return true
@@ -206,7 +211,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     /// Kliknięcie ikony w Docku przywraca okno po pracy w tle
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { windowController.showWindow(nil) }
+        if !flag { showMainWindow(nil) }
         return true
     }
 
@@ -215,17 +220,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// Bez widocznego okna próbkujemy rzadziej – panele i pasek menu nie potrzebują 10 pomiarów na sekundę
     @objc private func windowVisibilityChanged() {
         DispatchQueue.main.async { [weak self] in
-            let visible = self?.windowController?.window?.isVisible ?? false
+            let window = self?.mainWindow
+            let visible = window?.isVisible ?? false
             Monitor.shared.background = !visible && !WidgetManager.shared.anyVisible
-            self?.updateActivationPolicy(windowVisible: visible)
+            self?.updateActivationPolicy(windowOpen: visible || window?.isMiniaturized == true)
         }
     }
 
     /// Bez okna aplikacja znika z Docka i z przełącznika programów – zostaje w pasku menu.
-    /// Ikonę zostawiamy tylko wtedy, gdy nie ma czym jej zastąpić (brak modułów i paneli).
-    private func updateActivationPolicy(windowVisible: Bool) {
-        let reachable = !Prefs.shared.menuBarModules.isEmpty || WidgetManager.shared.anyVisible
-        let wanted: NSApplication.ActivationPolicy = (windowVisible || !Prefs.shared.keepRunning || !reachable) ? .regular : .accessory
+    private func updateActivationPolicy(windowOpen: Bool) {
+        let wanted: NSApplication.ActivationPolicy = windowOpen ? .regular : .accessory
         guard NSApp.activationPolicy() != wanted else { return }
         NSApp.setActivationPolicy(wanted)
         if wanted == .regular { NSApp.activate(ignoringOtherApps: true) }
@@ -237,7 +241,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         sender.state = WidgetManager.shared.isEnabled(kind) ? .on : .off
     }
 
-    @objc func openSettings() { windowController.selectPage(windowController.settingsPage) }
+    @objc func openSettings() {
+        showMainWindow(nil)
+        windowController.selectPage(windowController.settingsPage)
+    }
     @objc func showMainWindow(_ sender: Any?) {
         // po pracy w tle wracamy do zwykłego trybu, żeby okno dostało fokus i ikonę w Docku
         if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }

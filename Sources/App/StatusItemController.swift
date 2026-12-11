@@ -126,12 +126,14 @@ final class MenuBarModule {
 }
 
 final class StatusItemController: NSObject {
+    private var overview: OverviewMenuBarItem!
     private var modules: [WidgetKind: MenuBarModule] = [:]
     private let menu = NSMenu()
     private let info = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     override init() {
         super.init()
+        overview = OverviewMenuBarItem(target: self, action: #selector(buttonClicked(_:)))
         menu.addItem(info)
         menu.addItem(.separator())
         menu.addItem(withTitle: L("Pokaż Vitals"), action: #selector(AppDelegate.showMainWindow(_:)), keyEquivalent: "")
@@ -146,6 +148,7 @@ final class StatusItemController: NSObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+        overview.remove()
         for m in modules.values { m.remove() }
     }
 
@@ -160,6 +163,7 @@ final class StatusItemController: NSObject {
         for kind in wanted.reversed() where modules[kind] == nil {
             modules[kind] = MenuBarModule(kind: kind, target: self, action: #selector(buttonClicked(_:)))
         }
+        overview.update(Monitor.shared.latest)
         for m in modules.values {
             m.applyLength(); m.applyDetailMode()
             m.update(Monitor.shared.latest)
@@ -167,24 +171,26 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func buttonClicked(_ sender: NSStatusBarButton) {
-        guard let module = modules.values.first(where: { $0.item.button === sender }) else { return }
+        let all = [(item: overview.item, popover: overview.popover)] + modules.values.map { (item: $0.item, popover: $0.popover) }
+        guard let clicked = all.first(where: { $0.item.button === sender }) else { return }
         if NSApp.currentEvent?.type == .rightMouseUp {
-            module.item.menu = menu
-            module.item.button?.performClick(nil)
-            module.item.menu = nil
+            clicked.item.menu = menu
+            clicked.item.button?.performClick(nil)
+            clicked.item.menu = nil
             return
         }
         // każdy moduł ma własny panel ze szczegółami tej metryki
-        for other in modules.values where other !== module && other.popover.isShown { other.popover.performClose(nil) }
-        if module.popover.isShown { module.popover.performClose(nil) }
+        for other in all where other.popover !== clicked.popover && other.popover.isShown { other.popover.performClose(nil) }
+        if clicked.popover.isShown { clicked.popover.performClose(nil) }
         else {
-            module.popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .maxY)
-            module.popover.contentViewController?.view.window?.makeKey()
+            clicked.popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .maxY)
+            clicked.popover.contentViewController?.view.window?.makeKey()
         }
     }
 
     @objc private func snapshot(_ n: Notification) {
         guard let s = n.object as? Snapshot else { return }
+        overview.update(s)
         for m in modules.values { m.update(s) }
         info.title = "CPU \(Fmt.percent(s.cpu.total)) · RAM \(Fmt.bytes(s.mem.used)) / \(Fmt.bytes(s.mem.total, precision: 0)) · \(s.processes.count) " + L("procesów")
             + (s.hotspot.map { " · \(Fmt.temp($0))" } ?? "") + (s.sysWatts.map { " · \(Fmt.watts($0))" } ?? "")

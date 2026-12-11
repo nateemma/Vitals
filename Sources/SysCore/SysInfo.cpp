@@ -11,6 +11,7 @@
 #include <net/if.h>
 #include <net/if_dl.h>
 #include <net/if_media.h>
+#include <net/if_types.h>
 #include <sys/ioctl.h>
 #include <sys/sockio.h>
 #include <net/route.h>
@@ -340,7 +341,8 @@ NetStats NetSampler::sample() {
         if (ifm->ifm_msglen == 0) break;
         if (ifm->ifm_type == RTM_IFINFO2) {
             auto* ifm2 = reinterpret_cast<if_msghdr2*>(p);
-            if (!(ifm2->ifm_flags & IFF_LOOPBACK)) {
+            // Tunnels (VPN) and bridges carry traffic already counted on the physical interface
+            if (!(ifm2->ifm_flags & (IFF_LOOPBACK | IFF_POINTOPOINT)) && ifm2->ifm_data.ifi_type != IFT_BRIDGE) {
                 s.rxBytes += ifm2->ifm_data.ifi_ibytes;
                 s.txBytes += ifm2->ifm_data.ifi_obytes;
                 s.rxPackets += ifm2->ifm_data.ifi_ipackets;

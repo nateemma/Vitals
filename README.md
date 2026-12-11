@@ -117,6 +117,7 @@ git clone https://github.com/slawek19926/Vitals.git
 cd Vitals
 ./build.sh                                   # release → build/Vitals.app
 open build/Vitals.app
+./build.sh install                           # build, then copy to /Applications and launch
 ```
 
 Signed build (required for the helper) and publishing a GitHub release:

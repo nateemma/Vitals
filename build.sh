@@ -2,6 +2,9 @@
 # Buduje aplikację i składa bundle build/Vitals.app
 set -e
 cd "$(dirname "$0")"
+# ./build.sh [install] [release|debug] – "install" also copies the app to /Applications
+INSTALL=0
+if [ "$1" = "install" ]; then INSTALL=1; shift; fi
 CONFIG=${1:-release}
 # Identyfikator zespołu z certyfikatu (OU) – wstawiany do reguł podpisu SMJobBless
 TEAMID="NOTEAM"
@@ -73,3 +76,16 @@ codesign --force --options runtime --sign "$ID" --identifier online.equishow.vit
 codesign --force --options runtime --sign "$ID" --identifier online.equishow.vitals "$APP"
 [ "$ID" = "-" ] && echo "Podpis ad-hoc (brak CODESIGN_IDENTITY) – pomocnik w tle wymaga certyfikatu Apple Development." || echo "Podpisano: $ID"
 echo "Gotowe: $APP ($FULL_VERSION)"
+if [ "$INSTALL" = "1" ]; then
+  DEST="/Applications/Vitals.app"
+  # Quit a running copy, replace the bundle whole (ditto keeps the signature intact), relaunch
+  if pgrep -x Vitals >/dev/null; then
+    osascript -e 'quit app id "online.equishow.vitals"' >/dev/null 2>&1 || true
+    for i in {1..50}; do pgrep -x Vitals >/dev/null || break; sleep 0.2; done
+    pgrep -x Vitals >/dev/null && { echo "Vitals is still running – quit it and retry." >&2; exit 1; }
+  fi
+  rm -rf "$DEST"
+  ditto "$APP" "$DEST"
+  open "$DEST"
+  echo "Zainstalowano: $DEST"
+fi

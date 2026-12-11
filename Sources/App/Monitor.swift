@@ -456,6 +456,7 @@ final class Monitor {
     private var lastPower: [Sensor] = [], lastVolt: [Sensor] = [], lastCurr: [Sensor] = [], lastFan: [Sensor] = []
     private var verifiedSMCRails = Set<String>() // dostęp wyłącznie z seryjnej auxQueue
     private var tick = 0
+    private var idle = false   // sampler queue only
     // każdy rodzaj danych ma własną częstotliwość – tanie metryki idą z pełną prędkością
     private var lastProcAt = Date.distantPast
     private var lastTempAt = Date.distantPast
@@ -511,7 +512,12 @@ final class Monitor {
         timer?.cancel()
         let t = DispatchSource.makeTimerSource(queue: queue)
         t.schedule(deadline: .now() + 0.2, repeating: activeInterval, leeway: .milliseconds(background ? 200 : 20))
-        t.setEventHandler { [weak self] in self?.sample() }
+        // Nothing on screen or in the settings needs process and sensor data more often than every few seconds
+        let idle = background && Prefs.shared.menuBarModules.isEmpty && Prefs.shared.alertProcessCPU == 0 && !HistoryExport.shared.isRecording
+        t.setEventHandler { [weak self] in
+            self?.idle = idle
+            self?.sample()
+        }
         t.resume()
         timer = t
     }
@@ -522,9 +528,9 @@ final class Monitor {
     private func scheduleAux(_ now: Date) {
         guard !auxBusy else { return }
         let sensorsHot = sensorsInUse > 0 || Prefs.shared.menuBarModules.contains("temperature") || Prefs.shared.widgets.contains("temperature")
-        let needPower = now.timeIntervalSince(lastPowerAt) >= 0.9 || lastSMCPower.sysWatts == 0
-        let needTemps = now.timeIntervalSince(lastTempAt) >= (sensorsHot ? 2.4 : 8.0) || lastTemps.isEmpty
-        let needKeys = now.timeIntervalSince(lastKeysAt) >= (sensorsHot ? 2.8 : 12.0)
+        let needPower = now.timeIntervalSince(lastPowerAt) >= (idle ? 10 : 0.9) || (!idle && lastSMCPower.sysWatts == 0)
+        let needTemps = now.timeIntervalSince(lastTempAt) >= (idle ? 10 : sensorsHot ? 2.4 : 8.0) || (!idle && lastTemps.isEmpty)
+        let needKeys = now.timeIntervalSince(lastKeysAt) >= (idle ? 60 : sensorsHot ? 2.8 : 12.0)
         guard needPower || needTemps || needKeys else { return }
         auxBusy = true
         if needPower { lastPowerAt = now }
@@ -587,9 +593,9 @@ final class Monitor {
         s.gpu = sc_gpu_stats()
         let b = Battery(sc_read_battery())
         s.battery = b.present ? b : nil
-        // lista procesów co ~0,5 s
+        // lista procesów co ~0,5 s, w spoczynku co 10 s
         let now = Date()
-        if now.timeIntervalSince(lastProcAt) >= 0.5 || lastProcesses.isEmpty {
+        if now.timeIntervalSince(lastProcAt) >= (idle ? 10 : 0.5) || lastProcesses.isEmpty {
             let procDt = max(0.05, now.timeIntervalSince(lastProcAt))
             defer { applyDiskRates(procDt) }
             lastProcAt = now

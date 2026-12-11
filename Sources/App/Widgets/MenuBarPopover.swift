@@ -200,7 +200,7 @@ final class ModulePopoverController: NSViewController {
             return [(L("Temperatura"), temps), (L("Wentylatory (F*)"), fans)]
         case .network:
             var groups: [(String, [(String, String)])] = []
-            for itf in Monitor.interfaces().filter({ $0.up && !$0.addrs.isEmpty }).prefix(6) {
+            for itf in s.interfaces.filter({ $0.up && !$0.addrs.isEmpty }).prefix(6) {
                 let k = NetInfo.kind(for: itf.name)
                 groups.append(("\(k.display) (\(itf.name))",
                                [(L("Typ połączenia"), k.type), (L("Adres IPv4"), itf.addrs),
@@ -325,7 +325,7 @@ final class ModulePopoverController: NSViewController {
         case .disk:
             items = s.disks.prefix(5).map { ($0.name.isEmpty ? $0.bsd : $0.name, "R \(Fmt.rate($0.readRate))  W \(Fmt.rate($0.writeRate))") }
         case .network:
-            items = Monitor.interfaces().filter { $0.up && !$0.addrs.isEmpty }.prefix(5)
+            items = s.interfaces.filter { $0.up && !$0.addrs.isEmpty }.prefix(5)
                 .map { (NetInfo.kind(for: $0.name).display, "↓ \(Fmt.rate($0.rxRate))  ↑ \(Fmt.rate($0.txRate))") }
         default:
             items = s.processes.sorted { $0.cpuPercent > $1.cpuPercent }.prefix(5).map { ($0.name, Fmt.percent($0.cpuPercent)) }

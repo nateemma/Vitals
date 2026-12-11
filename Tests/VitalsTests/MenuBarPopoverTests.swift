@@ -1,5 +1,6 @@
 import AppKit
 import XCTest
+import SysCore
 @testable import Vitals
 
 final class MenuBarPopoverTests: XCTestCase {
@@ -41,6 +42,47 @@ final class MenuBarPopoverTests: XCTestCase {
                     XCTAssertEqual(graph.timeSpan, 120)
                 }
             }
+        }
+    }
+
+    func testOverviewTitleKeepsItsWidthAndShowsCPUAndGPU() {
+        var low = Snapshot(), high = Snapshot()
+        low.cpu.total = 3; low.gpu.device = 7
+        high.cpu.total = 100; high.gpu.device = 100
+        XCTAssertEqual(OverviewMenuBarItem.title(low), "CPU   3%  GPU   7%")
+        XCTAssertEqual(OverviewMenuBarItem.title(high), "CPU 100%  GPU 100%")
+    }
+
+    func testOverviewPanelShowsDiskSpaceUsed() {
+        var raw = SCVolume()
+        raw.total = 1000 << 30; raw.freeBytes = 600 << 30; raw.used = 400 << 30
+        let rows = OverviewPopoverController.rows(Snapshot(), systemVolume: Volume(raw))
+        XCTAssertEqual(rows.count, 5)
+        XCTAssertEqual(rows[3].title, L("Miejsce na dysku"))
+        XCTAssertTrue(rows[3].value.hasSuffix("40%"), rows[3].value)
+        XCTAssertEqual(OverviewPopoverController.rows(Snapshot(), systemVolume: nil)[3].value, "—")
+    }
+
+    func testNetworkPanelListsMeasuredInterfaceRates() {
+        withSavedPreferences {
+            Prefs.shared.menuBarPopoverStyle = .both
+            let controller = ModulePopoverController(kind: .network)
+            let window = NSWindow(contentRect: NSRect(x: -10_000, y: -10_000, width: 330, height: 300),
+                                  styleMask: [.borderless], backing: .buffered, defer: false)
+            window.contentView = controller.view
+            window.orderFront(nil)
+            defer { window.orderOut(nil) }
+            var raw = SCInterface()
+            raw.up = true
+            withUnsafeMutableBytes(of: &raw.name) { $0.copyBytes(from: "en0".utf8) }
+            withUnsafeMutableBytes(of: &raw.addrs) { $0.copyBytes(from: "192.0.2.1".utf8) }
+            var itf = NetInterface(raw)
+            itf.rxRate = 5120; itf.txRate = 7168
+            var snapshot = Snapshot()
+            snapshot.interfaces = [itf]
+            NotificationCenter.default.post(name: .snapshotUpdated, object: snapshot)
+            let texts = descendants(controller.view).compactMap { ($0 as? NSTextField)?.stringValue }
+            XCTAssertTrue(texts.contains("↓ \(Fmt.rate(5120))  ↑ \(Fmt.rate(7168))"))
         }
     }
 

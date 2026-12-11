@@ -62,7 +62,8 @@ final class Prefs {
     /// Ile sekund pokazywać zakończone procesy
     var keepExited: Int { get { d.object(forKey: "keepExited") == nil ? 8 : d.integer(forKey: "keepExited") } set { set("keepExited", newValue) } }
     var alwaysAdmin: Bool { get { d.bool(forKey: "alwaysAdmin") } set { set("alwaysAdmin", newValue) } }
-    var askAdmin: Bool { get { !d.bool(forKey: "adminAsked") } set { set("adminAsked", !newValue) } }
+    /// Off unless enabled in Settings: the menu bar metrics need no extra privileges
+    var askAdmin: Bool { get { d.object(forKey: "adminAsked") as? Bool == false } set { set("adminAsked", !newValue) } }
     /// Ile pikseli przesuwa się wykres przy każdym pomiarze (0 = dopasuj historię do szerokości)
     var pixelsPerUpdate: Int { get { d.object(forKey: "pixelsPerUpdate") == nil ? 16 : d.integer(forKey: "pixelsPerUpdate") } set { set("pixelsPerUpdate", newValue) } }
     /// Animacje w 60 fps zamiast 30 fps (jak „High Frequency Visuals” w TMOG)
