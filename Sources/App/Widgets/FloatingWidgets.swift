@@ -53,6 +53,14 @@ enum WidgetKind: String, CaseIterable {
 
     /// Kolor wartości w pasku menu: akcent podsystemu, a przy wysokich odczytach ostrzeżenie i alarm
     func menuBarColor(_ s: Snapshot) -> NSColor {
+        guard let l = menuBarLevel(s) else { return P.accent(accent) }
+        if l >= 0.85 { return P.bad }
+        if l >= 0.65 { return P.warn }
+        return P.accent(accent)
+    }
+
+    /// Load as 0…1 (above 0.85 is high); nil when there is no meaningful threshold
+    func menuBarLevel(_ s: Snapshot) -> Double? {
         let level: Double?
         switch self {
         case .cpu: level = s.cpu.total / 100
@@ -62,14 +70,11 @@ enum WidgetKind: String, CaseIterable {
         case .power: level = s.sysWatts.map { $0 / 45 }
         case .network, .disk: level = nil                                // bez sensownego progu
         }
-        guard let l = level else { return P.accent(accent) }
-        if l >= 0.85 { return P.bad }
-        if l >= 0.65 { return P.warn }
-        return P.accent(accent)
+        return level
     }
 
     var menuBarFont: NSFont {
-        self == .network ? NSFont.monospacedSystemFont(ofSize: 10.5, weight: .medium)
+        self == .network || self == .disk ? NSFont.monospacedSystemFont(ofSize: 10.5, weight: .medium)
             : Fonts.mono(10.5, weight: .medium)
     }
 
@@ -79,7 +84,7 @@ enum WidgetKind: String, CaseIterable {
         case .cpu, .memory, .gpu: return "100%"
         case .temperature: return "999 °F"
         case .network: return "↓" + String(repeating: "0", count: 11) + " ↑" + String(repeating: "0", count: 11)
-        case .disk: return "999.9 PB/s"
+        case .disk: return String(repeating: "0", count: 11)
         case .power: return "999.9 W"
         }
     }
@@ -96,14 +101,16 @@ enum WidgetKind: String, CaseIterable {
         case .gpu: return pad(s.gpuUtil.map { Fmt.percent($0, precision: 0) } ?? "—", 4)
         case .temperature: return pad(s.hotspot.map { Fmt.temp($0, precision: 0) } ?? "—", 5)
         case .network: return "↓" + pad(Fmt.rate(s.net.rxRate), 11) + " ↑" + pad(Fmt.rate(s.net.txRate), 11)
-        case .disk: return pad(Fmt.rate(s.disk.readRate + s.disk.writeRate), 9)
+        case .disk: return pad(Fmt.rate(s.disk.readRate + s.disk.writeRate), 11)   // longest: "1000.0 KB/s"
         case .power: return pad(s.sysWatts.map { Fmt.watts($0) } ?? "—", 6)
         }
     }
 
-    /// Dopełnia spacjami z lewej, żeby napis miał zawsze tę samą długość
+    /// Dopełnia z lewej, żeby napis miał zawsze tę samą długość.
+    /// With digit-only monospacing a plain space is narrower than a digit, so pad with figure spaces there.
     private func pad(_ text: String, _ width: Int) -> String {
-        text.count >= width ? text : String(repeating: " ", count: width - text.count) + text
+        let fill = menuBarFont.isFixedPitch ? " " : "\u{2007}"
+        return text.count >= width ? text : String(repeating: fill, count: width - text.count) + text
     }
 
     /// Ile serii rysuje wykres (sieć i dysk mają dwie: odbiór/nadawanie, odczyt/zapis)

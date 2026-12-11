@@ -59,7 +59,7 @@ final class MenuBarModule {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.font = kind.menuBarFont
         item.button?.imagePosition = .imageLeading
-        item.button?.imageHugsTitle = true
+        item.button?.imageHugsTitle = false
         item.button?.target = target
         item.button?.action = action
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -106,14 +106,16 @@ final class MenuBarModule {
         }
         b.imagePosition = .imageLeading
 
-        // kolor zależny od poziomu: spokojny akcent, ostrzeżenie, wartość krytyczna
-        b.attributedTitle = NSAttributedString(string: kind.menuBarText(s), attributes: [
-            .font: kind.menuBarFont,
-            .foregroundColor: kind.menuBarColor(s),
-        ])
+        // kolor zależny od poziomu: spokojny akcent, ostrzeżenie, wartość krytyczna.
+        // The colour-blind safe mode keeps the menu bar's own text colour and marks only high load.
+        var attributes: [NSAttributedString.Key: Any] = [.font: kind.menuBarFont]
+        if !P.isColorBlindSafe { attributes[.foregroundColor] = kind.menuBarColor(s) }
+        else if (kind.menuBarLevel(s) ?? 0) >= 0.85 { attributes[.foregroundColor] = Tol.menuBarWarning }
+        b.attributedTitle = NSAttributedString(string: kind.menuBarText(s), attributes: attributes)
         b.alignment = .left
         b.image = symbolImage()
-        b.imageHugsTitle = true
+        // icon pinned to the leading edge, so it stays put when the value's width changes
+        b.imageHugsTitle = false
     }
 
     /// Ikona modułu, gdy wykres jest wyłączony
@@ -126,14 +128,14 @@ final class MenuBarModule {
 }
 
 final class StatusItemController: NSObject {
-    private var overview: OverviewMenuBarItem!
+    /// Shown only while no per-metric items are enabled, so the app can always be reached
+    private var overview: OverviewMenuBarItem?
     private var modules: [WidgetKind: MenuBarModule] = [:]
     private let menu = NSMenu()
     private let info = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     override init() {
         super.init()
-        overview = OverviewMenuBarItem(target: self, action: #selector(buttonClicked(_:)))
         menu.addItem(info)
         menu.addItem(.separator())
         menu.addItem(withTitle: L("Pokaż Vitals"), action: #selector(AppDelegate.showMainWindow(_:)), keyEquivalent: "")
@@ -148,7 +150,7 @@ final class StatusItemController: NSObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-        overview.remove()
+        overview?.remove()
         for m in modules.values { m.remove() }
     }
 
@@ -163,7 +165,13 @@ final class StatusItemController: NSObject {
         for kind in wanted.reversed() where modules[kind] == nil {
             modules[kind] = MenuBarModule(kind: kind, target: self, action: #selector(buttonClicked(_:)))
         }
-        overview.update(Monitor.shared.latest)
+        if wanted.isEmpty {
+            if overview == nil { overview = OverviewMenuBarItem(target: self, action: #selector(buttonClicked(_:))) }
+        } else {
+            overview?.remove()
+            overview = nil
+        }
+        overview?.update(Monitor.shared.latest)
         for m in modules.values {
             m.applyLength(); m.applyDetailMode()
             m.update(Monitor.shared.latest)
@@ -171,7 +179,7 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func buttonClicked(_ sender: NSStatusBarButton) {
-        let all = [(item: overview.item, popover: overview.popover)] + modules.values.map { (item: $0.item, popover: $0.popover) }
+        let all = (overview.map { [(item: $0.item, popover: $0.popover)] } ?? []) + modules.values.map { (item: $0.item, popover: $0.popover) }
         guard let clicked = all.first(where: { $0.item.button === sender }) else { return }
         if NSApp.currentEvent?.type == .rightMouseUp {
             clicked.item.menu = menu
@@ -190,7 +198,7 @@ final class StatusItemController: NSObject {
 
     @objc private func snapshot(_ n: Notification) {
         guard let s = n.object as? Snapshot else { return }
-        overview.update(s)
+        overview?.update(s)
         for m in modules.values { m.update(s) }
         info.title = "CPU \(Fmt.percent(s.cpu.total)) · RAM \(Fmt.bytes(s.mem.used)) / \(Fmt.bytes(s.mem.total, precision: 0)) · \(s.processes.count) " + L("procesów")
             + (s.hotspot.map { " · \(Fmt.temp($0))" } ?? "") + (s.sysWatts.map { " · \(Fmt.watts($0))" } ?? "")

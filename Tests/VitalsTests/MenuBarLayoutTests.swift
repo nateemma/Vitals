@@ -171,6 +171,57 @@ final class MenuBarLayoutTests: XCTestCase {
         }
     }
 
+    func testValueWidthAndIconPositionStayFixedAsDigitsChange() throws {
+        _ = NSApplication.shared
+        try withSavedPreferences { defaults in
+            defaults.set(0, forKey: "menuBarNetworkLayout")
+            for kind in [WidgetKind.cpu, .memory, .gpu, .disk] {
+                let target = NSObject()
+                let module = MenuBarModule(kind: kind, target: target, action: #selector(NSObject.description))
+                defer { module.remove() }
+                let button = try XCTUnwrap(module.item.button)
+                let cell = try XCTUnwrap(button.cell as? NSButtonCell)
+                let bounds = NSRect(x: 0, y: 0, width: module.item.length, height: 22)
+                var widths = Set<CGFloat>(), iconX = Set<CGFloat>()
+                let values: [Double] = kind == .disk ? [0, 9, 999, 1000, 12_345, 123_456, 1_023_990, 104_857_600, 1_073_741_824]
+                    : [0, 9, 10, 99, 100]
+                for value in values {
+                    var snapshot = Snapshot()
+                    snapshot.disk.readRate = value
+                    snapshot.cpu.total = value
+                    snapshot.mem.total = 100
+                    snapshot.mem.used = UInt64(value)
+                    snapshot.gpu.device = value
+                    module.update(snapshot)
+                    widths.insert(button.attributedTitle.size().width)
+                    iconX.insert(cell.imageRect(forBounds: bounds).minX)
+                }
+                XCTAssertEqual(widths.count, 1, "\(kind.rawValue) text width changes with the value: \(widths)")
+                XCTAssertEqual(iconX.count, 1, "\(kind.rawValue) icon moves with the value: \(iconX)")
+            }
+        }
+    }
+
+    func testColorBlindModeColorsOnlyHighLoadInTheMenuBar() throws {
+        _ = NSApplication.shared
+        let previous = ThemeManager.shared.display
+        defer { ThemeManager.shared.setDisplay(previous) }
+        ThemeManager.shared.setDisplay(.colorBlind)
+        let target = NSObject()
+        let module = MenuBarModule(kind: .cpu, target: target, action: #selector(NSObject.description))
+        defer { module.remove() }
+        let button = try XCTUnwrap(module.item.button)
+        func color(at load: Double) -> NSColor? {
+            var snapshot = Snapshot()
+            snapshot.cpu.total = load
+            module.update(snapshot)
+            return button.attributedTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
+        }
+        XCTAssertNil(color(at: 50), "normal load keeps the menu bar's own text colour")
+        XCTAssertNil(color(at: 80))
+        XCTAssertEqual(color(at: 90), Tol.menuBarWarning)
+    }
+
     func testNetworkWidthAndUploadPositionStayStableAcrossUnits() {
         let values: [Double] = [0, 9, 99, 999, 1000, 1024, 10_240, 102_400, 1_023_990, 1_048_576, 1_073_741_824]
         let kind = WidgetKind.network

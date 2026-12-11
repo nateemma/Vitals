@@ -1,11 +1,11 @@
 // OverviewMenuBar.swift - the main menu bar item (CPU + GPU) and its panel with the remaining metrics
 import AppKit
 
-/// Always present: the app starts without a window, so this item is the way in.
+/// Shown while no per-metric items are enabled: the app starts without a window, so this item is the way in.
 final class OverviewMenuBarItem {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let popover = NSPopover()
-    private static let font = NSFont.monospacedSystemFont(ofSize: 11, weight: .medium)
+    private static let font = Fonts.mono(11, weight: .medium)
 
     init(target: AnyObject, action: Selector) {
         let controller = OverviewPopoverController()
@@ -18,7 +18,7 @@ final class OverviewMenuBarItem {
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     }
 
-    /// Percentages are padded to four characters, so a monospaced title never changes width.
+    /// Percentages are padded to four digit-wide characters, so the title never changes width.
     static func title(_ s: Snapshot) -> String {
         "CPU " + WidgetKind.cpu.menuBarText(s) + "  GPU " + WidgetKind.gpu.menuBarText(s)
     }

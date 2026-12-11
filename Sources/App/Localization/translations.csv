@@ -1,6 +1,7 @@
 id,en,pl,zh-Hans,legacy_key
 action.more,More…,Więcej…,更多…,
 action.show_vitals,Show Vitals,Pokaż Vitals,显示 Vitals,Pokaż Vitals
+display.color_blind,Color-blind safe,Bezpieczny dla daltonistów,色盲友好,
 language.system,System,Systemowy,跟随系统,Systemowy
 page.bluetooth,Bluetooth,Bluetooth,蓝牙,Bluetooth
 page.connections,Connections,Połączenia,连接,Połączenia

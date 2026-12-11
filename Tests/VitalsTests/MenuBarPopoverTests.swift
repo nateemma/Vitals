@@ -49,8 +49,11 @@ final class MenuBarPopoverTests: XCTestCase {
         var low = Snapshot(), high = Snapshot()
         low.cpu.total = 3; low.gpu.device = 7
         high.cpu.total = 100; high.gpu.device = 100
-        XCTAssertEqual(OverviewMenuBarItem.title(low), "CPU   3%  GPU   7%")
+        XCTAssertEqual(OverviewMenuBarItem.title(low), "CPU \u{2007}\u{2007}3%  GPU \u{2007}\u{2007}7%")
         XCTAssertEqual(OverviewMenuBarItem.title(high), "CPU 100%  GPU 100%")
+        let font = Fonts.mono(11, weight: .medium)
+        XCTAssertEqual(NSAttributedString(string: OverviewMenuBarItem.title(low), attributes: [.font: font]).size().width,
+                       NSAttributedString(string: OverviewMenuBarItem.title(high), attributes: [.font: font]).size().width)
     }
 
     func testOverviewPanelShowsDiskSpaceUsed() {

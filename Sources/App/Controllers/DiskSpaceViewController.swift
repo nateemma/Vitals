@@ -18,7 +18,10 @@ enum FileCategory: Int, CaseIterable {
     case media, documents, code, archives, apps, system, other
     var title: String { ["Multimedia", "Dokumenty", "Kod", "Archiwa", "Aplikacje", "System", "Inne"][rawValue] }
     var color: NSColor {
-        [NSColor(srgbRed: 0.98, green: 0.45, blue: 0.42, alpha: 1), NSColor(srgbRed: 0.35, green: 0.80, blue: 0.45, alpha: 1), NSColor(srgbRed: 0.35, green: 0.62, blue: 1.0, alpha: 1),
+        if P.isColorBlindSafe {
+            return [Tol.red, Tol.green, Tol.blue, Tol.yellow, Tol.cyan, Tol.grey, NSColor.mix(Tol.grey, .black, 0.3)][rawValue]
+        }
+        return [NSColor(srgbRed: 0.98, green: 0.45, blue: 0.42, alpha: 1), NSColor(srgbRed: 0.35, green: 0.80, blue: 0.45, alpha: 1), NSColor(srgbRed: 0.35, green: 0.62, blue: 1.0, alpha: 1),
          NSColor(srgbRed: 0.98, green: 0.80, blue: 0.30, alpha: 1), NSColor(srgbRed: 0.75, green: 0.50, blue: 0.95, alpha: 1), NSColor(srgbRed: 0.55, green: 0.60, blue: 0.70, alpha: 1), NSColor(srgbRed: 0.45, green: 0.48, blue: 0.58, alpha: 1)][rawValue]
     }
     static let mediaExt: Set<String> = ["jpg","jpeg","png","heic","heif","gif","tif","tiff","bmp","webp","raw","cr2","cr3","arw","dng","nef","mov","mp4","m4v","mkv","avi","webm","mp3","m4a","aac","wav","flac","aiff","ogg","psd","ai","svg"]

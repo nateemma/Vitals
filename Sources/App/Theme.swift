@@ -10,12 +10,14 @@ enum AppTheme: Int, CaseIterable {
 
 /// Tryb wyświetlacza: pełny kolor albo monochromatyczny fosfor (jak monitory CRT)
 enum DisplayMode: Int, CaseIterable {
-    case color, mono, green, amber, blue
-    var title: String { L(["Kolor", "Mono", "Zielony", "Bursztynowy", "Niebieski"][rawValue]) }
+    case color, mono, green, amber, blue, colorBlind
+    var title: String {
+        self == .colorBlind ? L("display.color_blind") : L(["Kolor", "Mono", "Zielony", "Bursztynowy", "Niebieski"][rawValue])
+    }
     /// Barwa fosforu; nil dla trybu kolorowego
     var hue: NSColor? {
         switch self {
-        case .color: return nil
+        case .color, .colorBlind: return nil
         case .mono: return NSColor(white: 0.88, alpha: 1)
         case .green: return NSColor(srgbRed: 0.43, green: 1.0, blue: 0.39, alpha: 1)
         case .amber: return NSColor(srgbRed: 1.0, green: 0.69, blue: 0.12, alpha: 1)
@@ -49,6 +51,8 @@ struct Palette {
     var cpu, cpuKernel, memory, gpu, disk, network, energy, good, warn, bad: NSColor
     /// Współczynnik nasycenia zastosowany do palety (1 = neutralny)
     var satFactor: CGFloat = 1
+    /// Colour-blind safe accents (Paul Tol's "bright" scheme)
+    var isColorBlindSafe = false
 
     /// Kolor wartości liczbowych przy paskach LED (cyjan jak w TMOG)
     var valueColor: NSColor {
@@ -57,8 +61,14 @@ struct Palette {
         if Prefs.shared.modernUI { return text }
         return (isDark ? NSColor(srgbRed: 0.35, green: 0.95, blue: 1, alpha: 1) : NSColor(srgbRed: 0, green: 0.55, blue: 0.7, alpha: 1)).saturated(satFactor)
     }
-    var npu: NSColor { isPhosphor ? energy : NSColor(srgbRed: 1.0, green: 0.62, blue: 0.16, alpha: 1).saturated(satFactor) }
-    var thermal: NSColor { isPhosphor ? energy : NSColor(srgbRed: 1.0, green: 0.45, blue: 0.30, alpha: 1).saturated(satFactor) }
+    var npu: NSColor {
+        if isColorBlindSafe { return Tol.grey.saturated(satFactor) }
+        return isPhosphor ? energy : NSColor(srgbRed: 1.0, green: 0.62, blue: 0.16, alpha: 1).saturated(satFactor)
+    }
+    var thermal: NSColor {
+        if isColorBlindSafe { return Tol.red.saturated(satFactor) }
+        return isPhosphor ? energy : NSColor(srgbRed: 1.0, green: 0.45, blue: 0.30, alpha: 1).saturated(satFactor)
+    }
 
     func accent(_ s: Subsystem) -> NSColor {
         switch s {
@@ -143,6 +153,16 @@ struct Palette {
             good: hue, warn: hue, bad: .mix(hue, .white, 0.7))
     }
 
+    /// The same backgrounds with Paul Tol's colour-blind safe accents; status runs cyan → yellow → red
+    func colorBlindSafe() -> Palette {
+        var p = self
+        p.isColorBlindSafe = true
+        p.cpu = Tol.cyan; p.cpuKernel = Tol.blue; p.memory = Tol.red; p.gpu = Tol.green
+        p.disk = Tol.grey; p.network = Tol.blue; p.energy = Tol.yellow
+        p.good = Tol.cyan; p.warn = Tol.yellow; p.bad = Tol.red
+        return p
+    }
+
     /// Jasne tło z monochromatycznymi akcentami (tryb fosforowy przy jasnym motywie)
     static func phosphorLight(_ hue: NSColor) -> Palette {
         var p = Palette.light
@@ -151,6 +171,22 @@ struct Palette {
         p.cpu = ink; p.cpuKernel = .mix(ink, .black, 0.35); p.memory = ink; p.gpu = ink
         p.disk = ink; p.network = ink; p.energy = ink; p.good = ink; p.warn = ink; p.bad = .mix(ink, .black, 0.3)
         return p
+    }
+}
+
+/// Paul Tol's "bright" qualitative scheme, distinct for colour-blind viewers (personal.sron.nl/~pault)
+enum Tol {
+    static let blue = NSColor(srgbRed: 0x44 / 255.0, green: 0x77 / 255.0, blue: 0xAA / 255.0, alpha: 1)
+    static let cyan = NSColor(srgbRed: 0x66 / 255.0, green: 0xCC / 255.0, blue: 0xEE / 255.0, alpha: 1)
+    static let green = NSColor(srgbRed: 0x22 / 255.0, green: 0x88 / 255.0, blue: 0x33 / 255.0, alpha: 1)
+    static let yellow = NSColor(srgbRed: 0xCC / 255.0, green: 0xBB / 255.0, blue: 0x44 / 255.0, alpha: 1)
+    static let red = NSColor(srgbRed: 0xEE / 255.0, green: 0x66 / 255.0, blue: 0x77 / 255.0, alpha: 1)
+    static let grey = NSColor(srgbRed: 0xBB / 255.0, green: 0xBB / 255.0, blue: 0xBB / 255.0, alpha: 1)
+    /// High-load warning in the menu bar: Tol's medium-contrast light yellow on a dark bar, dark yellow on a light one
+    static let menuBarWarning = NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0xEE / 255.0, green: 0xCC / 255.0, blue: 0x66 / 255.0, alpha: 1)
+            : NSColor(srgbRed: 0x99 / 255.0, green: 0x77 / 255.0, blue: 0x00 / 255.0, alpha: 1)
     }
 }
 
@@ -293,6 +329,7 @@ final class ThemeManager {
             base = dark ? .phosphor(hue) : .phosphorLight(hue)
         } else {
             base = dark ? .dark : .light
+            if display == .colorBlind { base = base.colorBlindSafe() }
         }
         palette = base.saturated(saturationFactor)
     }
@@ -320,6 +357,8 @@ enum HeatScale {
         let p = P
         // w trybie fosforowym nie ma barw — różnicujemy jasność
         if p.isPhosphor { return .mix(p.textDim, p.bad, t) }
+        // no orange step: it sits too close to red and yellow for colour-blind viewers
+        if p.isColorBlindSafe { return t < 0.5 ? .mix(p.good, p.warn, t * 2) : .mix(p.warn, p.bad, (t - 0.5) * 2) }
         let orange = NSColor(srgbRed: 1.0, green: 0.55, blue: 0.15, alpha: 1).saturated(p.satFactor)
         if t < 0.5 { return .mix(p.good, p.warn, t * 2) }
         if t < 0.78 { return .mix(p.warn, orange, (t - 0.5) / 0.28) }
