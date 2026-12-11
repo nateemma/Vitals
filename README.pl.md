@@ -115,6 +115,7 @@ git clone https://github.com/slawek19926/Vitals.git
 cd Vitals
 ./build.sh                                   # release → build/Vitals.app
 open build/Vitals.app
+./build.sh install                           # buduje, kopiuje do /Applications i uruchamia
 ```
 
 Z podpisem (konieczny dla pomocnika) i wydanie na GitHuba:
