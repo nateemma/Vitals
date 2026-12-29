@@ -86,6 +86,10 @@ if [ "$INSTALL" = "1" ]; then
   fi
   rm -rf "$DEST"
   ditto "$APP" "$DEST"
+  # Drop the build copy, otherwise Launchpad and Spotlight list Vitals twice
+  LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+  "$LSREGISTER" -u "$PWD/$APP" || true
+  rm -rf "$APP"
   open "$DEST"
   echo "Zainstalowano: $DEST"
 fi
