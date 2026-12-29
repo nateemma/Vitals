@@ -29,6 +29,8 @@ CPU, GPU, Neural Engine, SMC, procesy, dyski, sieć, SMART, benchmarki i zdrowie
 
 </div>
 
+> **To jest zmodyfikowany fork** projektu [Vitals](https://github.com/slawek19926/Vitals) autorstwa Sławomira Sendry, zmieniany przez Philipa Price’a od grudnia 2026 r. Dodaje przegląd w pasku menu, etykiety tekstowe i zajętość dysku w pasku menu oraz tryb wyświetlania bezpieczny dla daltonistów. To nie jest oficjalna wersja.
+
 > **Dlaczego Vitals?** Dostajesz głębszy wgląd niż w Monitor aktywności: klastry P/E, GPU i Neural Engine, dostępne odczyty SMC, per-dysk i per-interfejs monitoring, SMART, energię procesów, benchmarki i diagnostykę zdrowia systemu — bez wysyłania danych poza Maca.
 
 <img src="docs/screenshots/summary.png" alt="Podsumowanie: mierniki CPU, GPU, temperatury i RAM, przegląd CPU z jądrem, TOP 15 procesów i wykres pamięci">

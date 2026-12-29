@@ -29,6 +29,8 @@ CPU, GPU, Neural Engine, SMC, processes, disks, network, SMART, benchmarks and s
 
 </div>
 
+> **This is a modified fork** of [Vitals](https://github.com/slawek19926/Vitals) by Sławomir Sendra, changed by Philip Price since December 2026. It adds a menu bar overview, text labels and disk usage in the menu bar, and a colour-blind safe display mode. It is not the official version.
+
 > **Why Vitals?** It goes deeper than Activity Monitor: P/E clusters, GPU and Neural Engine, available SMC readings, per-disk and per-interface monitoring, SMART, process energy, benchmarks and system-health diagnostics — without sending your data off the Mac.
 
 <img src="docs/screenshots/en/summary.png" alt="Summary: CPU, GPU, temperature and RAM meters, CPU overview with kernel time, top 15 processes and a memory graph">
