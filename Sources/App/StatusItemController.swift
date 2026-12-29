@@ -58,8 +58,6 @@ final class MenuBarModule {
         popover.contentViewController = ModulePopoverController(kind: kind, detailed: Prefs.shared.menuBarDetailed.contains(kind.rawValue))
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.font = kind.menuBarFont
-        item.button?.imagePosition = .imageLeading
-        item.button?.imageHugsTitle = false
         item.button?.target = target
         item.button?.action = action
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -81,13 +79,13 @@ final class MenuBarModule {
         // Measure the native cell with its longest title rather than reserving oversized slots.
         guard let cell = item.button?.cell?.copy() as? NSButtonCell else {
             item.length = twoRows ? NetworkMenuBarDisplay.size.width + Self.horizontalPadding
-                : kind.menuBarWidth + (symbolImage()?.size.width ?? 14) + 8
+                : kind.menuBarWidth + 8
             return
         }
-        cell.imagePosition = twoRows ? .imageOnly : .imageLeading
+        cell.imagePosition = twoRows ? .imageOnly : .noImage
         cell.attributedTitle = NSAttributedString(string: twoRows ? "" : kind.menuBarSizingText,
                                                   attributes: [.font: kind.menuBarFont])
-        cell.image = twoRows ? NetworkMenuBarDisplay.image(download: 0, upload: 0) : symbolImage()
+        cell.image = twoRows ? NetworkMenuBarDisplay.image(download: 0, upload: 0) : nil
         item.length = ceil(cell.cellSize.width) + Self.horizontalPadding
     }
 
@@ -104,27 +102,17 @@ final class MenuBarModule {
                 return
             }
         }
-        b.imagePosition = .imageLeading
+        b.image = nil
+        b.imagePosition = .noImage
 
         // kolor zależny od poziomu: spokojny akcent, ostrzeżenie, wartość krytyczna.
         // The colour-blind safe mode keeps the menu bar's own text colour and marks only high load.
         var attributes: [NSAttributedString.Key: Any] = [.font: kind.menuBarFont]
         if !P.isColorBlindSafe { attributes[.foregroundColor] = kind.menuBarColor(s) }
         else if (kind.menuBarLevel(s) ?? 0) >= 0.85 { attributes[.foregroundColor] = Tol.menuBarWarning }
-        b.attributedTitle = NSAttributedString(string: kind.menuBarText(s), attributes: attributes)
+        b.attributedTitle = NSAttributedString(string: kind.menuBarTitle(s), attributes: attributes)
         b.alignment = .left
-        b.image = symbolImage()
-        // icon pinned to the leading edge, so it stays put when the value's width changes
-        b.imageHugsTitle = false
     }
-
-    /// Ikona modułu, gdy wykres jest wyłączony
-    private func symbolImage() -> NSImage? {
-        let img = NSImage(systemSymbolName: kind.symbol, accessibilityDescription: kind.title)
-        img?.isTemplate = true
-        return img
-    }
-
 }
 
 final class StatusItemController: NSObject {

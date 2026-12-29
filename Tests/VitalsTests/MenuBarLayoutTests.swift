@@ -1,5 +1,6 @@
 import AppKit
 import XCTest
+import SysCore
 @testable import Vitals
 
 final class MenuBarLayoutTests: XCTestCase {
@@ -14,6 +15,12 @@ final class MenuBarLayoutTests: XCTestCase {
             }
         }
         try body(defaults)
+    }
+
+    private func volume(used: UInt64, total: UInt64) -> Volume {
+        var raw = SCVolume()
+        raw.total = total; raw.freeBytes = total - used; raw.used = used
+        return Volume(raw)
     }
 
     func testCollapsedModulesAlwaysShowValuesEvenWithLegacyGraphPreferences() throws {
@@ -31,11 +38,9 @@ final class MenuBarLayoutTests: XCTestCase {
                     defaults.set(style.rawValue, forKey: "menuBarPopoverStyle")
                     module.applyLength()
                     module.update(Snapshot())
-                    let image = try XCTUnwrap(button.image)
-                    XCTAssertTrue(image.isTemplate, kind.rawValue)
-                    XCTAssertEqual(image.accessibilityDescription, kind.title)
-                    XCTAssertEqual(button.attributedTitle.string, kind.menuBarText(Snapshot()))
-                    XCTAssertEqual(button.imagePosition, .imageLeading)
+                    XCTAssertNil(button.image, kind.rawValue)
+                    XCTAssertEqual(button.attributedTitle.string, kind.menuBarLabel + " " + kind.menuBarText(Snapshot()))
+                    XCTAssertEqual(button.imagePosition, .noImage)
                     XCTAssertLessThanOrEqual(try XCTUnwrap(button.cell).cellSize.width, module.item.length)
                 }
             }
@@ -61,12 +66,12 @@ final class MenuBarLayoutTests: XCTestCase {
                         snapshot.net.txRate = 2048
                         module.applyLength()
                         module.update(snapshot)
-                        let image = try XCTUnwrap(button.image)
-                        XCTAssertTrue(image.isTemplate)
                         XCTAssertEqual(module.item.length, width)
                         XCTAssertTrue(button.toolTip?.contains(Fmt.rate(rate)) == true)
                         XCTAssertTrue(button.toolTip?.contains(Fmt.rate(2048)) == true)
                         if layout == .twoRows {
+                            let image = try XCTUnwrap(button.image)
+                            XCTAssertTrue(image.isTemplate)
                             XCTAssertEqual(button.imagePosition, .imageOnly)
                             XCTAssertEqual(button.attributedTitle.string, "")
                             XCTAssertEqual(image.size, NetworkMenuBarDisplay.size)
@@ -75,8 +80,9 @@ final class MenuBarLayoutTests: XCTestCase {
                             XCTAssertLessThanOrEqual(try XCTUnwrap(button.cell).cellSize.width, width)
                             XCTAssertLessThan(width, image.size.width + 12)
                         } else {
-                            XCTAssertEqual(button.imagePosition, .imageLeading)
-                            XCTAssertEqual(button.attributedTitle.string, WidgetKind.network.menuBarText(snapshot))
+                            XCTAssertNil(button.image)
+                            XCTAssertEqual(button.imagePosition, .noImage)
+                            XCTAssertEqual(button.attributedTitle.string, WidgetKind.network.menuBarTitle(snapshot))
                         }
                     }
                 }
@@ -135,12 +141,10 @@ final class MenuBarLayoutTests: XCTestCase {
         }
     }
 
-    func testCompactWidthsFitLongReadingsAndReduceOverallSpace() throws {
+    func testItemWidthsFitLongReadings() throws {
         _ = NSApplication.shared
         try withSavedPreferences { defaults in
             defaults.set(0, forKey: "menuBarNetworkLayout")
-            var compactWidth: CGFloat = 0
-            var oldWidth: CGFloat = 0
             var snapshot = Snapshot()
             snapshot.cpu.total = 100
             snapshot.mem.total = 100
@@ -149,7 +153,7 @@ final class MenuBarLayoutTests: XCTestCase {
             snapshot.temps = [Sensor(name: "Tp00", value: 160)]
             snapshot.net.rxRate = 1_073_741_824
             snapshot.net.txRate = 1_099_511_627_776
-            snapshot.disk.readRate = 1_073_741_824
+            snapshot.systemVolume = volume(used: 100, total: 100)
             snapshot.power.sysWatts = 999.9
             for kind in WidgetKind.allCases {
                 let target = NSObject()
@@ -157,8 +161,6 @@ final class MenuBarLayoutTests: XCTestCase {
                 defer { module.remove() }
                 let button = try XCTUnwrap(module.item.button)
                 let width = module.item.length
-                compactWidth += width
-                oldWidth += kind == .network ? kind.menuBarWidth + 29 : (kind == .disk || kind == .power ? 84 : 62)
                 for fahrenheit in [false, true] {
                     defaults.set(fahrenheit, forKey: "fahrenheit")
                     module.update(snapshot)
@@ -167,11 +169,10 @@ final class MenuBarLayoutTests: XCTestCase {
                     XCTAssertEqual(module.item.length, width)
                 }
             }
-            XCTAssertLessThan(compactWidth, oldWidth)
         }
     }
 
-    func testValueWidthAndIconPositionStayFixedAsDigitsChange() throws {
+    func testTitleWidthStaysFixedAsDigitsChange() throws {
         _ = NSApplication.shared
         try withSavedPreferences { defaults in
             defaults.set(0, forKey: "menuBarNetworkLayout")
@@ -180,26 +181,29 @@ final class MenuBarLayoutTests: XCTestCase {
                 let module = MenuBarModule(kind: kind, target: target, action: #selector(NSObject.description))
                 defer { module.remove() }
                 let button = try XCTUnwrap(module.item.button)
-                let cell = try XCTUnwrap(button.cell as? NSButtonCell)
-                let bounds = NSRect(x: 0, y: 0, width: module.item.length, height: 22)
-                var widths = Set<CGFloat>(), iconX = Set<CGFloat>()
-                let values: [Double] = kind == .disk ? [0, 9, 999, 1000, 12_345, 123_456, 1_023_990, 104_857_600, 1_073_741_824]
-                    : [0, 9, 10, 99, 100]
-                for value in values {
+                var widths = Set<CGFloat>()
+                for value in [0.0, 9, 10, 99, 100] {
                     var snapshot = Snapshot()
-                    snapshot.disk.readRate = value
+                    snapshot.systemVolume = volume(used: UInt64(value), total: 100)
                     snapshot.cpu.total = value
                     snapshot.mem.total = 100
                     snapshot.mem.used = UInt64(value)
                     snapshot.gpu.device = value
                     module.update(snapshot)
                     widths.insert(button.attributedTitle.size().width)
-                    iconX.insert(cell.imageRect(forBounds: bounds).minX)
                 }
                 XCTAssertEqual(widths.count, 1, "\(kind.rawValue) text width changes with the value: \(widths)")
-                XCTAssertEqual(iconX.count, 1, "\(kind.rawValue) icon moves with the value: \(iconX)")
             }
         }
+    }
+
+    func testDiskItemShowsHowFullTheSystemDiskIsNotTransferRates() {
+        var snapshot = Snapshot()
+        snapshot.disk.readRate = 1_073_741_824
+        XCTAssertEqual(WidgetKind.disk.menuBarTitle(snapshot), "DISK \u{2007}\u{2007}\u{2007}—")
+        snapshot.systemVolume = volume(used: 60, total: 100)
+        XCTAssertEqual(WidgetKind.disk.menuBarTitle(snapshot), "DISK \u{2007}60%")
+        XCTAssertEqual(WidgetKind.disk.menuBarLevel(snapshot), 0.6)
     }
 
     func testColorBlindModeColorsOnlyHighLoadInTheMenuBar() throws {

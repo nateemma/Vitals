@@ -267,6 +267,11 @@ struct Snapshot {
     var disk = SCDisk()
     var disks: [DiskDevice] = []
     var disksGeneration = 0
+    var systemVolume: Volume? = nil
+    /// How full the system disk is, 0…100
+    var diskUsedPercent: Double? {
+        systemVolume.flatMap { $0.total > 0 ? 100 * Double($0.used) / Double($0.total) : nil }
+    }
     var interfaces: [NetInterface] = []
     var interfacesGeneration = 0
     var rates = SystemRates()
@@ -641,6 +646,7 @@ final class Monitor {
         s.rates = computeRates(s.mem, now)
         s.disks = sampleDisks(now)
         s.disksGeneration = disksGeneration
+        s.systemVolume = Self.volumes().first { $0.mount == "/" }
         s.interfaces = sampleInterfaces(now)
         s.interfacesGeneration = ifacesGeneration
         s.temps = lastTemps

@@ -3,7 +3,7 @@ import AppKit
 
 /// Rodzaj panelu – definiuje tytuł, kolor, formatowanie i źródło danych z migawki
 enum WidgetKind: String, CaseIterable {
-    case cpu, memory, gpu, temperature, network, disk, power
+    case cpu, gpu, memory, temperature, network, disk, power
 
     var title: String {
         switch self {
@@ -29,16 +29,16 @@ enum WidgetKind: String, CaseIterable {
         }
     }
 
-    /// Ikona modułu w pasku menu
-    var symbol: String {
+    /// Short label in front of the value in the menu bar
+    var menuBarLabel: String {
         switch self {
-        case .cpu: return "cpu"
-        case .memory: return "memorychip"
-        case .gpu: return "display"
-        case .temperature: return "thermometer.medium"
-        case .network: return "network"
-        case .disk: return "internaldrive"
-        case .power: return "bolt"
+        case .cpu: return "CPU"
+        case .memory: return "RAM"
+        case .gpu: return "GPU"
+        case .temperature: return "TEMP"
+        case .network: return "NET"
+        case .disk: return "DISK"
+        case .power: return "PWR"
         }
     }
 
@@ -68,30 +68,35 @@ enum WidgetKind: String, CaseIterable {
         case .gpu: level = s.gpuUtil.map { $0 / 100 }
         case .temperature: level = s.hotspot.map { ($0 - 45) / 55 }     // 45 °C spokojnie, 100 °C krytycznie
         case .power: level = s.sysWatts.map { $0 / 45 }
-        case .network, .disk: level = nil                                // bez sensownego progu
+        case .disk: level = s.diskUsedPercent.map { $0 / 100 }
+        case .network: level = nil                                       // bez sensownego progu
         }
         return level
     }
 
     var menuBarFont: NSFont {
-        self == .network || self == .disk ? NSFont.monospacedSystemFont(ofSize: 10.5, weight: .medium)
+        self == .network ? NSFont.monospacedSystemFont(ofSize: 10.5, weight: .medium)
             : Fonts.mono(10.5, weight: .medium)
     }
 
     /// Representative longest values keep each item's width stable as readings change.
     var menuBarSizingText: String {
+        let longest: String
         switch self {
-        case .cpu, .memory, .gpu: return "100%"
-        case .temperature: return "999 °F"
-        case .network: return "↓" + String(repeating: "0", count: 11) + " ↑" + String(repeating: "0", count: 11)
-        case .disk: return String(repeating: "0", count: 11)
-        case .power: return "999.9 W"
+        case .cpu, .memory, .gpu, .disk: longest = "100%"
+        case .temperature: longest = "999 °F"
+        case .network: longest = "↓" + String(repeating: "0", count: 11) + " ↑" + String(repeating: "0", count: 11)
+        case .power: longest = "999.9 W"
         }
+        return menuBarLabel + " " + longest
     }
 
     var menuBarWidth: CGFloat {
         ceil(NSAttributedString(string: menuBarSizingText, attributes: [.font: menuBarFont]).size().width)
     }
+
+    /// Label and value, as shown by the per-metric menu bar items
+    func menuBarTitle(_ s: Snapshot) -> String { menuBarLabel + " " + menuBarText(s) }
 
     /// Krótki napis mieszczący się w pasku menu
     func menuBarText(_ s: Snapshot) -> String {
@@ -101,7 +106,7 @@ enum WidgetKind: String, CaseIterable {
         case .gpu: return pad(s.gpuUtil.map { Fmt.percent($0, precision: 0) } ?? "—", 4)
         case .temperature: return pad(s.hotspot.map { Fmt.temp($0, precision: 0) } ?? "—", 5)
         case .network: return "↓" + pad(Fmt.rate(s.net.rxRate), 11) + " ↑" + pad(Fmt.rate(s.net.txRate), 11)
-        case .disk: return pad(Fmt.rate(s.disk.readRate + s.disk.writeRate), 11)   // longest: "1000.0 KB/s"
+        case .disk: return pad(s.diskUsedPercent.map { Fmt.percent($0, precision: 0) } ?? "—", 4)
         case .power: return pad(s.sysWatts.map { Fmt.watts($0) } ?? "—", 6)
         }
     }
