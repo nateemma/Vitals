@@ -126,7 +126,7 @@ final class StatusItemController: NSObject {
         super.init()
         menu.addItem(info)
         menu.addItem(.separator())
-        menu.addItem(withTitle: L("Pokaż Vitals"), action: #selector(AppDelegate.showMainWindow(_:)), keyEquivalent: "")
+        menu.addItem(withTitle: L("Pokaż BarGauge"), action: #selector(AppDelegate.showMainWindow(_:)), keyEquivalent: "")
         menu.addItem(withTitle: L("Ustawienia…"), action: #selector(AppDelegate.openSettings), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: L("Zakończ"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")

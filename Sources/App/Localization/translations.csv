@@ -1,6 +1,6 @@
 id,en,pl,zh-Hans,legacy_key
 action.more,More…,Więcej…,更多…,
-action.show_vitals,Show Vitals,Pokaż Vitals,显示 Vitals,Pokaż Vitals
+action.show_vitals,Show BarGauge,Pokaż BarGauge,显示 BarGauge,Pokaż BarGauge
 display.color_blind,Color-blind safe,Bezpieczny dla daltonistów,色盲友好,
 language.system,System,Systemowy,跟随系统,Systemowy
 page.bluetooth,Bluetooth,Bluetooth,蓝牙,Bluetooth
@@ -8,7 +8,7 @@ page.connections,Connections,Połączenia,连接,Połączenia
 page.power_sensors,Power & sensors,Zasilanie i czujniki,电源与传感器,Zasilanie i czujniki
 page.settings,Settings,Ustawienia,设置,Ustawienia
 page.summary,Summary,Podsumowanie,概览,Podsumowanie
-privacy.bluetooth_usage,"Vitals scans nearby Bluetooth Low Energy devices only when you choose Scan Nearby, to display their names and signal strength. Results stay on this Mac.","Vitals skanuje pobliskie urządzenia Bluetooth Low Energy tylko po wybraniu opcji „Skanuj w pobliżu”, aby pokazać ich nazwy i siłę sygnału. Wyniki pozostają na tym Macu.",Vitals 仅在你选择“扫描附近设备”后扫描附近的蓝牙低功耗设备，以显示其名称和信号强度。扫描结果仅保留在此 Mac 上。,
+privacy.bluetooth_usage,"BarGauge scans nearby Bluetooth Low Energy devices only when you choose Scan Nearby, to display their names and signal strength. Results stay on this Mac.","BarGauge skanuje pobliskie urządzenia Bluetooth Low Energy tylko po wybraniu opcji „Skanuj w pobliżu”, aby pokazać ich nazwy i siłę sygnału. Wyniki pozostają na tym Macu.",BarGauge 仅在你选择“扫描附近设备”后扫描附近的蓝牙低功耗设备，以显示其名称和信号强度。扫描结果仅保留在此 Mac 上。,
 privacy.location_usage,macOS requires location access to let the app display the Wi-Fi network name (SSID). Location is never sent or saved.,"macOS wymaga zgody na dostęp do lokalizacji, aby aplikacja mogła pokazać nazwę sieci Wi-Fi (SSID). Położenie nie jest nigdzie wysyłane ani zapisywane.",macOS 需要位置访问权限，才能让应用显示 Wi-Fi 网络名称（SSID）。位置信息不会被发送或保存。,
 ui.00_00_00,00:00:00,00:00:00,00:00:00,00:00:00
 ui.0_0,0.0%,"0,0%",0.0%,"0,0%"
@@ -49,7 +49,7 @@ ui.a_value_a_mini_graph_or_both_left_click_opens_the_graph_panel_rig_8c31ab46,"A
 ui.aborted,aborted,przerwano,已中止,przerwano
 ui.aborted_49dbb2dc,Aborted,Przerwano,已中止,Przerwano
 ui.about,About,O programie,关于,O programie
-ui.about_vitals,About Vitals,O programie Vitals,关于 Vitals,O programie Vitals
+ui.about_vitals,About BarGauge,O programie BarGauge,关于 BarGauge,O programie BarGauge
 ui.above_normal_5,Above normal (-5),Powyżej normalnego (-5),高于正常（-5）,Powyżej normalnego (-5)
 ui.ac_adapter,AC adapter,Zasilacz sieciowy,交流电源适配器,Zasilacz sieciowy
 ui.ac_power,AC power,Zasilanie sieciowe,交流电源,Zasilanie sieciowe
@@ -114,7 +114,7 @@ ui.area,Area,Obszar,范围,Obszar
 ui.argument_buffers,Argument buffers,Bufory argumentów,参数缓冲区,Bufory argumentów
 ui.arguments,Arguments,Argumenty,参数,Argumenty
 ui.ask_for_administrator_privileges_at_launch,Ask for administrator privileges at launch,Pytaj o uprawnienia administratora przy starcie,启动时请求管理员权限,Pytaj o uprawnienia administratora przy starcie
-ui.assign_it_a_key_combination_system_settings_keyboard_keyboard_sho_44130005,Assign it a key combination: System Settings → Keyboard → Keyboard Shortcuts → Services → General → “Show Vitals”.,Przypisz jej kombinację klawiszy: Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Usługi → Ogólne → „Pokaż Vitals”.,请为其指定快捷键：系统设置 → 键盘 → 键盘快捷键 → 服务 → 通用 → “显示 Vitals”。,Przypisz jej kombinację klawiszy: Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Usługi → Ogólne → „Pokaż Vitals”.
+ui.assign_it_a_key_combination_system_settings_keyboard_keyboard_sho_44130005,Assign it a key combination: System Settings → Keyboard → Keyboard Shortcuts → Services → General → “Show BarGauge”.,Przypisz jej kombinację klawiszy: Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Usługi → Ogólne → „Pokaż BarGauge”.,请为其指定快捷键：系统设置 → 键盘 → 键盘快捷键 → 服务 → 通用 → “显示 BarGauge”。,Przypisz jej kombinację klawiszy: Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Usługi → Ogólne → „Pokaż BarGauge”.
 ui.attention,Attention,Uwaga,注意,Uwaga
 ui.audio,Audio,Audio,音频,Audio
 ui.automatic,Automatic,Automatyczny,自动,Automatyczny
@@ -504,7 +504,7 @@ ui.helper_and_privileges,Helper and privileges,Pomocnik i uprawnienia,辅助程�
 ui.helper_binary_not_found_in_the_bundle,helper binary not found in the bundle,nie znaleziono pliku pomocnika w pakiecie,应用包中未找到辅助程序可执行文件,nie znaleziono pliku pomocnika w pakiecie
 ui.helper_inactive,Helper inactive,Pomocnik nieaktywny,辅助程序未运行,Pomocnik nieaktywny
 ui.hidden_or_location_access_not_granted,hidden or location access not granted,ukryta lub brak zgody na lokalizację,已隐藏或未授予位置访问权限,ukryta lub brak zgody na lokalizację
-ui.hide_vitals,Hide Vitals,Ukryj Vitals,隐藏 Vitals,Ukryj Vitals
+ui.hide_vitals,Hide BarGauge,Ukryj BarGauge,隐藏 BarGauge,Ukryj BarGauge
 ui.high_cpu_load,High CPU load,Wysokie obciążenie procesora,CPU 负载过高,Wysokie obciążenie procesora
 ui.high_nice_10_requires_administrator,"High (nice -10, requires administrator)","Wysoki (nice -10, wymaga administratora)",高（nice -10，需要管理员权限）,"Wysoki (nice -10, wymaga administratora)"
 ui.high_temperature,High temperature,Wysoka temperatura,温度过高,Wysoka temperatura
@@ -553,7 +553,7 @@ ui.installed_in_the_system,Installed in the system,Zainstalowane w systemie,已�
 ui.installed_on,Installed on,Data instalacji,安装日期,Data instalacji
 ui.installed_version,Installed version,Zainstalowana wersja,已安装版本,Zainstalowana wersja
 ui.installed_version_38df29e6,"installed, version","zainstalowany, wersja",已安装，版本,"zainstalowany, wersja"
-ui.installs_a_show_vitals_quick_action_a_shortcut_assigned_to_it_in_bff072cb,Installs a “Show Vitals” Quick Action. A shortcut assigned to it in System Settings → Keyboard → Keyboard Shortcuts → Services launches the app even when it is fully quit.,"Instaluje akcję szybką „Pokaż Vitals”. Skrót przypisany jej w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta.",安装“显示 Vitals”快速操作。在系统设置 → 键盘 → 键盘快捷键 → 服务中指定快捷键后，即使应用已完全退出，也能启动应用。,"Instaluje akcję szybką „Pokaż Vitals”. Skrót przypisany jej w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta."
+ui.installs_a_show_vitals_quick_action_a_shortcut_assigned_to_it_in_bff072cb,Installs a “Show BarGauge” Quick Action. A shortcut assigned to it in System Settings → Keyboard → Keyboard Shortcuts → Services launches the app even when it is fully quit.,"Instaluje akcję szybką „Pokaż BarGauge”. Skrót przypisany jej w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta.",安装“显示 BarGauge”快速操作。在系统设置 → 键盘 → 键盘快捷键 → 服务中指定快捷键后，即使应用已完全退出，也能启动应用。,"Instaluje akcję szybką „Pokaż BarGauge”. Skrót przypisany jej w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta."
 ui.installs_a_small_helper_launchdaemon_from_this_bundle_macos_asks_76bfdd8c,Installs a small helper (LaunchDaemon) from this bundle. macOS asks for a one-time approval in System Settings → General → Login Items & Extensions. The helper runs in the background as administrator and passes only the process list and power readings to the app over XPC.,Instaluje w systemie mały pomocnik (LaunchDaemon) z tego pakietu. macOS poprosi o jednorazowe zatwierdzenie w Ustawieniach systemowych → Ogólne → Elementy logowania i rozszerzenia. Pomocnik działa w tle jako administrator i przekazuje aplikacji przez XPC tylko listę procesów i odczyty mocy.,从此应用包安装一个小型辅助程序（LaunchDaemon）。macOS 会要求在系统设置 → 通用 → 登录项与扩展中批准一次。辅助程序在后台以管理员身份运行，通过 XPC 仅向应用提供进程列表和功率读数。,Instaluje w systemie mały pomocnik (LaunchDaemon) z tego pakietu. macOS poprosi o jednorazowe zatwierdzenie w Ustawieniach systemowych → Ogólne → Elementy logowania i rozszerzenia. Pomocnik działa w tle jako administrator i przekazuje aplikacji przez XPC tylko listę procesów i odczyty mocy.
 ui.installs_a_small_helper_launchdaemon_with_administrator_privilege_64a5a143,Installs a small helper (LaunchDaemon) with administrator privileges in the system.,Instaluje w systemie mały pomocnik (LaunchDaemon) z uprawnieniami administratora.,在系统中安装一个具有管理员权限的小型辅助程序（LaunchDaemon）。,Instaluje w systemie mały pomocnik (LaunchDaemon) z uprawnieniami administratora.
 ui.integrated,Integrated,Zintegrowane,集成,Zintegrowane
@@ -898,7 +898,7 @@ ui.quit_process,Quit process,Zakończ proces,退出进程,Zakończ proces
 ui.quit_process_tree,Quit process tree,Zakończ drzewo procesów,退出进程树,Zakończ drzewo procesów
 ui.quit_the_process,Quit the process “,Zakończyć proces „,退出进程“,Zakończyć proces „
 ui.quit_the_process_tree,Quit the process tree “,Zakończyć drzewo procesów „,退出进程树“,Zakończyć drzewo procesów „
-ui.quit_vitals,Quit Vitals,Zakończ Vitals,退出 Vitals,Zakończ Vitals
+ui.quit_vitals,Quit BarGauge,Zakończ BarGauge,退出 BarGauge,Zakończ BarGauge
 ui.ram_share,RAM share,Udział RAM,RAM 占比,Udział RAM
 ui.range_average_d_samples,Range %@–%@ · average %@ · %d samples,Przedział %@–%@ · średnio %@ · %d pomiarów,时间范围 %@–%@ · 平均 %@ · %d 次采样,Przedział %@–%@ · średnio %@ · %d pomiarów
 ui.ray_tracing,Ray tracing,Ray tracing,光线追踪,Ray tracing
@@ -943,7 +943,7 @@ ui.resolved,Resolved,Ustąpiło,已恢复,Ustąpiło
 ui.resolved_73d2728b," — resolved"," — ustąpiło"," — 已恢复"," — ustąpiło"
 ui.restart,Restart,Uruchom ponownie,重新启动,Uruchom ponownie
 ui.restart_as_administrator,Restart as administrator?,Uruchomić ponownie jako administrator?,以管理员身份重新启动？,Uruchomić ponownie jako administrator?
-ui.restart_vitals_to_apply_the_new_interface_language,Restart Vitals to apply the new interface language.,"Uruchom Vitals ponownie, aby zastosować nowy język interfejsu.",请重新启动 Vitals 以应用新的界面语言。,"Uruchom Vitals ponownie, aby zastosować nowy język interfejsu."
+ui.restart_vitals_to_apply_the_new_interface_language,Restart BarGauge to apply the new interface language.,"Uruchom BarGauge ponownie, aby zastosować nowy język interfejsu.",请重新启动 BarGauge 以应用新的界面语言。,"Uruchom BarGauge ponownie, aby zastosować nowy język interfejsu."
 ui.restore_defaults,Restore defaults,Przywróć domyślne,恢复默认设置,Przywróć domyślne
 ui.result_history,Result history,Historia wyników,结果历史,Historia wyników
 ui.results_from_the_last_ble_scan_devices_that_do_not_broadcast_a_na_921860e8,Results from the last BLE scan. Devices that do not broadcast a name are shown as unknown.,Wyniki ostatniego skanowania BLE. Urządzenia bez nadawanej nazwy są oznaczone jako nieznane.,上次 BLE 扫描的结果。未广播名称的设备显示为未知设备。,Wyniki ostatniego skanowania BLE. Urządzenia bez nadawanej nazwy są oznaczone jako nieznane.
@@ -1176,8 +1176,8 @@ ui.the_process_receives_sigterm_and_can_exit_cleanly,The process receives SIGTER
 ui.the_release_contains_no_zip_with_the_app,The release contains no ZIP with the app.,Wydanie nie zawiera pliku ZIP z aplikacją.,此发行版本没有包含应用的 ZIP 文件。,Wydanie nie zawiera pliku ZIP z aplikacją.
 ui.the_repository_has_no_releases_yet,The repository has no releases yet.,Repozytorium nie ma jeszcze żadnego wydania.,仓库尚无发行版本。,Repozytorium nie ma jeszcze żadnego wydania.
 ui.the_result_opens_in_the_default_text_editor,The result opens in the default text editor.,Wynik zostanie otwarty w domyślnym edytorze tekstu.,结果将在默认文本编辑器中打开。,Wynik zostanie otwarty w domyślnym edytorze tekstu.
-ui.the_shortcut_shows_the_vitals_window_from_any_app_and_hides_it_wh_13f3887f,"The shortcut shows the Vitals window from any app, and hides it when the window is already in front. It only works while the app is running, so launching at login is worth enabling.","Skrót pokazuje okno Vitals z dowolnej aplikacji, a gdy okno jest na wierzchu – chowa je. Działa tylko przy uruchomionej aplikacji, więc warto włączyć start po zalogowaniu.",可在任何应用中使用此快捷键显示 Vitals 窗口；若窗口已位于最前方，则将其隐藏。快捷键仅在应用运行时有效，建议启用登录时启动。,"Skrót pokazuje okno Vitals z dowolnej aplikacji, a gdy okno jest na wierzchu – chowa je. Działa tylko przy uruchomionej aplikacji, więc warto włączyć start po zalogowaniu."
-ui.the_system_launches_vitals_in_the_background_after_you_log_in_you_4e26371b,The system launches Vitals in the background after you log in. You can also undo this in System Settings → General → Login Items.,System uruchamia Vitals w tle po zalogowaniu. Pozycję można też cofnąć w Ustawieniach systemowych → Ogólne → Elementy logowania.,登录后，系统会在后台启动 Vitals。也可在系统设置 → 通用 → 登录项中取消。,System uruchamia Vitals w tle po zalogowaniu. Pozycję można też cofnąć w Ustawieniach systemowych → Ogólne → Elementy logowania.
+ui.the_shortcut_shows_the_vitals_window_from_any_app_and_hides_it_wh_13f3887f,"The shortcut shows the BarGauge window from any app, and hides it when the window is already in front. It only works while the app is running, so launching at login is worth enabling.","Skrót pokazuje okno BarGauge z dowolnej aplikacji, a gdy okno jest na wierzchu – chowa je. Działa tylko przy uruchomionej aplikacji, więc warto włączyć start po zalogowaniu.",可在任何应用中使用此快捷键显示 BarGauge 窗口；若窗口已位于最前方，则将其隐藏。快捷键仅在应用运行时有效，建议启用登录时启动。,"Skrót pokazuje okno BarGauge z dowolnej aplikacji, a gdy okno jest na wierzchu – chowa je. Działa tylko przy uruchomionej aplikacji, więc warto włączyć start po zalogowaniu."
+ui.the_system_launches_vitals_in_the_background_after_you_log_in_you_4e26371b,The system launches BarGauge in the background after you log in. You can also undo this in System Settings → General → Login Items.,System uruchamia BarGauge w tle po zalogowaniu. Pozycję można też cofnąć w Ustawieniach systemowych → Ogólne → Elementy logowania.,登录后，系统会在后台启动 BarGauge。也可在系统设置 → 通用 → 登录项中取消。,System uruchamia BarGauge w tle po zalogowaniu. Pozycję można też cofnąć w Ustawieniach systemowych → Ogólne → Elementy logowania.
 ui.the_system_reports_pressure,The system reports pressure,System zgłasza presję,系统报告的压力,System zgłasza presję
 ui.thermal_pressure,thermal pressure,presja termiczna,散热压力,presja termiczna
 ui.thermal_pressure_db6a33ad,Thermal pressure,Presja termiczna,散热压力,Presja termiczna
@@ -1282,7 +1282,7 @@ ui.view,View,Widok,显示,Widok
 ui.virtual_machine,Virtual machine,Maszyna wirtualna,虚拟机,Maszyna wirtualna
 ui.virtualization,Virtualization,Wirtualizacja,虚拟化,Wirtualizacja
 ui.visible_columns,Visible columns,Widoczne kolumny,可见列,Widoczne kolumny
-ui.vitals_provides_a_system_service_called_show_vitals_a_shortcut_as_60d261e5,Vitals provides a system service called “Show Vitals”. A shortcut assigned to it launches the app even when it is fully quit. Set the combination in System Settings → Keyboard → Keyboard Shortcuts → Services → General.,"Vitals udostępnia systemową usługę „Pokaż Vitals”. Przypisany do niej skrót uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta. Kombinację ustawisz w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi → Ogólne.",Vitals 提供名为“显示 Vitals”的系统服务。为其指定快捷键后，即使应用已完全退出，也能启动应用。请前往系统设置 → 键盘 → 键盘快捷键 → 服务 → 通用进行设置。,"Vitals udostępnia systemową usługę „Pokaż Vitals”. Przypisany do niej skrót uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta. Kombinację ustawisz w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi → Ogólne."
+ui.vitals_provides_a_system_service_called_show_vitals_a_shortcut_as_60d261e5,BarGauge provides a system service called “Show BarGauge”. A shortcut assigned to it launches the app even when it is fully quit. Set the combination in System Settings → Keyboard → Keyboard Shortcuts → Services → General.,"BarGauge udostępnia systemową usługę „Pokaż BarGauge”. Przypisany do niej skrót uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta. Kombinację ustawisz w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi → Ogólne.",BarGauge 提供名为“显示 BarGauge”的系统服务。为其指定快捷键后，即使应用已完全退出，也能启动应用。请前往系统设置 → 键盘 → 键盘快捷键 → 服务 → 通用进行设置。,"BarGauge udostępnia systemową usługę „Pokaż BarGauge”. Przypisany do niej skrót uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta. Kombinację ustawisz w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi → Ogólne."
 ui.voltage,Voltage,Napięcie,电压,Napięcie
 ui.voltage_regulators,Voltage regulators,Regulatory napięcia,电压调节器,Regulatory napięcia
 ui.voltages,voltages,napięć,项电压,napięć

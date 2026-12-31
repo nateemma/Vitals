@@ -123,7 +123,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1240, height: 800),
                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                          backing: .buffered, defer: false)
-        w.title = "Vitals"
+        w.title = "BarGauge"
         w.titleVisibility = .hidden
         w.minSize = NSSize(width: 980, height: 640)
         w.isReleasedWhenClosed = false
@@ -241,7 +241,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     }
 
     /// Nazwa okna zostaje stała; tytuł strony jest w jej treści
-    private func updateWindowTitle(_ index: Int) { window?.title = "Vitals" }
+    private func updateWindowTitle(_ index: Int) { window?.title = "BarGauge" }
 
     private var frameRestored = false
 

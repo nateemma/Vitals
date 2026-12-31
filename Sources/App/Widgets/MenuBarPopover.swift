@@ -79,7 +79,7 @@ final class ModulePopoverController: NSViewController {
         listTitle.stringValue = listHeader
         let list = vstack(listRows.map { hstack([$0.name, spacer(), $0.value], spacing: 8) }, spacing: 2)
 
-        let open = NSButton(title: L("Pokaż Vitals"), target: NSApp.delegate, action: #selector(AppDelegate.showMainWindow(_:)))
+        let open = NSButton(title: L("Pokaż BarGauge"), target: NSApp.delegate, action: #selector(AppDelegate.showMainWindow(_:)))
         let settings = NSButton(title: L("Ustawienia…"), target: NSApp.delegate, action: #selector(AppDelegate.openSettings))
         let quit = NSButton(title: L("Zakończ"), target: NSApp, action: #selector(NSApplication.terminate(_:)))
         for b in [open, settings, quit] { b.bezelStyle = .rounded; b.controlSize = .small; b.font = Fonts.ui(11.5) }

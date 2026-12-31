@@ -8,7 +8,7 @@ struct UpdateTransaction {
     let backup: URL
 
     static func preserveDownload(_ download: URL, temporaryDirectory: URL = FileManager.default.temporaryDirectory) throws -> (work: URL, archive: URL) {
-        let work = temporaryDirectory.appendingPathComponent("VitalsUpdate-\(UUID().uuidString)", isDirectory: true)
+        let work = temporaryDirectory.appendingPathComponent("BarGaugeUpdate-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: work, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
         let archive = work.appendingPathComponent("update.zip")
         do { try FileManager.default.moveItem(at: download, to: archive) }

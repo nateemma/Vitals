@@ -3,7 +3,7 @@ import Darwin
 
 /// Both administrator launch paths pass the same preference file and originating UID.
 enum ElevatedPreferences {
-    static let bundleIdentifier = "online.equishow.vitals"
+    static let bundleIdentifier = "io.github.nateemma.bargauge"
     private static let maximumSize = 4 * 1024 * 1024
 
     static func arguments(home: String = NSHomeDirectory(), uid: uid_t = getuid(),

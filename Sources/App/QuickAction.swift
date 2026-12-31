@@ -2,7 +2,7 @@
 import AppKit
 
 enum QuickAction {
-    private static let workflowIdentifier = "online.equishow.vitals.quickaction"
+    private static let workflowIdentifier = "io.github.nateemma.bargauge.quickaction"
     /// Nazwa widoczna w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi
     static var title: String { L("action.show_vitals") }
 
@@ -15,7 +15,7 @@ enum QuickAction {
 
     static func installedURLs(in services: URL) -> [URL] {
         // Keep historical names even if a translation changes in a later release.
-        var names = ["Pokaż Vitals", "Show Vitals", "显示 Vitals"]
+        var names = ["Pokaż BarGauge", "Show BarGauge", "显示 BarGauge"]
         for language in L10n.catalog.configuration.languages {
             let name = L10n.catalog.text("action.show_vitals", languageCode: language.code)
             if !names.contains(name) { names.append(name) }
@@ -37,7 +37,7 @@ enum QuickAction {
             guard !seen.contains(identity) else { continue }
             guard let data = try? Data(contentsOf: candidate.appendingPathComponent("Contents/Info.plist")),
                   let info = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
-                  info["VitalsQuickActionIdentifier"] as? String == workflowIdentifier else { continue }
+                  info["BarGaugeQuickActionIdentifier"] as? String == workflowIdentifier else { continue }
             installed.append(candidate); seen.insert(identity)
         }
         return installed
@@ -108,7 +108,7 @@ enum QuickAction {
         <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
         <plist version="1.0">
         <dict>
-        \t<key>VitalsQuickActionIdentifier</key><string>\(workflowIdentifier)</string>
+        \t<key>BarGaugeQuickActionIdentifier</key><string>\(workflowIdentifier)</string>
         \t<key>NSServices</key>
         \t<array>
         \t\t<dict>

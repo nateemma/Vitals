@@ -186,7 +186,7 @@ final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
 }
 
 guard let requirement = PeerTrust.requirement(identifier: PeerTrust.appIdentifier) else {
-    NSLog("VitalsHelper: refusing to start without a trusted signing team")
+    NSLog("BarGaugeHelper: refusing to start without a trusted signing team")
     exit(EXIT_FAILURE)
 }
 let delegate = ListenerDelegate()

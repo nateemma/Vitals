@@ -19,7 +19,7 @@ final class HelperClient {
     }
     private let state = Locked(State())
     private let signingRequirement = PeerTrust.requirement(identifier: helperMachService)
-    private let installerQueue = DispatchQueue(label: "Vitals.helperInstaller", qos: .userInitiated)
+    private let installerQueue = DispatchQueue(label: "BarGauge.helperInstaller", qos: .userInitiated)
     // Accessed only on the main queue; XPC state above remains independently locked.
     private lazy var updater: HelperUpdater = {
         let updater = HelperUpdater(target: AppVersion.full, install: { [weak self] done in

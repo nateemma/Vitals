@@ -91,7 +91,7 @@ public enum CommandRunner {
 }
 
 public enum PeerTrust {
-    public static let appIdentifier = "online.equishow.vitals"
+    public static let appIdentifier = "io.github.nateemma.bargauge"
     /// Derive trust from our executable's signature, never from a caller-supplied team or PID.
     public static func requirement(identifier: String) -> String? {
         var code: SecCode?

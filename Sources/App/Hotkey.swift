@@ -50,7 +50,7 @@ final class Hotkey {
         let combo = HotkeyCombo(rawValue: Prefs.shared.hotkeyCombo) ?? .ctrlShiftEsc
         let id = EventHotKeyID(signature: signature, id: 1)
         let status = RegisterEventHotKey(combo.keyCode, combo.modifiers, id, GetApplicationEventTarget(), 0, &ref)
-        if status != noErr { NSLog("Vitals: nie udało się zarejestrować skrótu (%d)", status) }
+        if status != noErr { NSLog("BarGauge: nie udało się zarejestrować skrótu (%d)", status) }
     }
 
     /// true, gdy skrót jest zajęty przez system albo inny program

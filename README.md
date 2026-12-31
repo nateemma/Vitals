@@ -1,6 +1,6 @@
 <div align="center">
 
-# Vitals
+# BarGauge
 
 ### A native, open-source system monitor for macOS and Apple Silicon
 
@@ -8,22 +8,12 @@ CPU, GPU, Neural Engine, SMC, processes, disks, network, SMART, benchmarks and s
 
 **No Electron. No telemetry. No third-party dependencies.**
 
-[![Download latest release](https://img.shields.io/badge/Download-latest%20release-2ea44f?style=for-the-badge&logo=apple&logoColor=white)](../../releases/latest)
-[![Star Vitals](https://img.shields.io/badge/★-Star%20Vitals-181717?style=for-the-badge&logo=github)](../../stargazers)
-[![Support Vitals](https://img.shields.io/badge/❤-Support%20Vitals%20on%20Ko--fi-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/slawek19926)
-
-> **Support Vitals:** donations go toward the Apple Developer Program membership needed for signed and notarized releases, a smoother privileged-helper installation, and future Homebrew distribution.
-
-[![Latest release](https://img.shields.io/github/v/release/slawek19926/Vitals?display_name=tag&sort=semver)](../../releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/slawek19926/Vitals/total)](../../releases)
-[![GitHub stars](https://img.shields.io/github/stars/slawek19926/Vitals?style=flat)](../../stargazers)
 [![macOS 13+](https://img.shields.io/badge/macOS-13%2B-black?logo=apple)](https://www.apple.com/macos/)
 [![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)](https://swift.org)
 [![AppKit](https://img.shields.io/badge/UI-AppKit-1575F9)](https://developer.apple.com/documentation/appkit)
 [![Apple silicon](https://img.shields.io/badge/Apple%20silicon-native-success)](#)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)](#)
 [![GPLv3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-[![Support](https://img.shields.io/badge/support-Apple%20certificate-FF5E5B?logo=kofi&logoColor=white)](#support)
 
 **English** · [Polski](README.pl.md)
 
@@ -31,7 +21,7 @@ CPU, GPU, Neural Engine, SMC, processes, disks, network, SMART, benchmarks and s
 
 > **This is a modified fork** of [Vitals](https://github.com/slawek19926/Vitals) by Sławomir Sendra, changed by Philip Price since December 2026. It adds a menu bar overview, text labels and disk usage in the menu bar, and a colour-blind safe display mode. It is not the official version.
 
-> **Why Vitals?** It goes deeper than Activity Monitor: P/E clusters, GPU and Neural Engine, available SMC readings, per-disk and per-interface monitoring, SMART, process energy, benchmarks and system-health diagnostics — without sending your data off the Mac.
+> **Why BarGauge?** It goes deeper than Activity Monitor: P/E clusters, GPU and Neural Engine, available SMC readings, per-disk and per-interface monitoring, SMART, process energy, benchmarks and system-health diagnostics — without sending your data off the Mac.
 
 <img src="docs/screenshots/en/summary.png" alt="Summary: CPU, GPU, temperature and RAM meters, CPU overview with kernel time, top 15 processes and a memory graph">
 
@@ -74,9 +64,9 @@ See the [changelog](CHANGELOG.md) for release details (English first, then Polis
 
 ## Install
 
-Download `Vitals-<version>.zip` from the [releases](../../releases/latest), unpack it and move **Vitals.app** to `/Applications`.
+There are no packaged releases of BarGauge yet, so [build it from source](#building-from-source). Once there are: download `BarGauge-<version>.zip` from the [releases](../../releases/latest), unpack it and move **BarGauge.app** to `/Applications`.
 
-The app checks for updates on its own (once a day, and on demand from **Vitals → Check for Updates…**). A new version is downloaded only after you agree, and before installing it the signature, team identifier and bundle identifier are verified.
+The app checks for updates on its own (once a day, and on demand from **BarGauge → Check for Updates…**). A new version is downloaded only after you agree, and before installing it the signature, team identifier and bundle identifier are verified.
 
 ## Privileges
 
@@ -88,11 +78,11 @@ macOS exposes CPU and memory of other users' processes, as well as the CPU / GPU
 <details>
 <summary>How to enable the helper and what it does</summary>
 
-The bundle ships a daemon called `online.equishow.vitals.helper`. The app first tries `SMAppService` (approval in Login Items); when macOS rejects a daemon signed with a personal team certificate, it falls back to `SMJobBless`: a single authorization installs the helper into `/Library/PrivilegedHelperTools`. Over XPC the helper provides the full process list, power readings (`powermetrics`) and launchd service actions. Enable it in **Settings → Helper and privileges → “Enable helper…”**, disable it with the same button (which removes the plist and the binary).
+The bundle ships a daemon called `io.github.nateemma.bargauge.helper`. The app first tries `SMAppService` (approval in Login Items); when macOS rejects a daemon signed with a personal team certificate, it falls back to `SMJobBless`: a single authorization installs the helper into `/Library/PrivilegedHelperTools`. Over XPC the helper provides the full process list, power readings (`powermetrics`) and launchd service actions. Enable it in **Settings → Helper and privileges → “Enable helper…”**, disable it with the same button (which removes the plist and the binary).
 
 The helper accepts only the matching signed app running as root or a member of the macOS administrator group. Standard user accounts cannot access the helper even if another administrator installed it. Service and process-priority changes recheck the caller identity on each request.
 
-When a newer Vitals version starts, it automatically checks the active helper and updates an older version. It preserves the installation method (`SMJobBless` or `SMAppService`) and verifies the running version over XPC. macOS may request your password or approval in Login Items again. After cancellation or an error, automatic installation is not retried in the same session; use **“Update helper…”** in Settings to retry. A disabled helper is not automatically installed, and a newer helper is not downgraded.
+When a newer BarGauge version starts, it automatically checks the active helper and updates an older version. It preserves the installation method (`SMJobBless` or `SMAppService`) and verifies the running version over XPC. macOS may request your password or approval in Login Items again. After cancellation or an error, automatic installation is not retried in the same session; use **“Update helper…”** in Settings to retry. A disabled helper is not automatically installed, and a newer helper is not downgraded.
 
 Building the helper requires an **Apple Development** certificate (a free Apple ID is enough) — the `SMAuthorizedClients` / `SMPrivilegedExecutables` rules are generated from the certificate's OU at build time:
 
@@ -115,10 +105,10 @@ Without a certificate the bundle gets an ad-hoc signature: the app runs, but the
 Requires Xcode 15+ (Swift 5.9+). No external dependencies.
 
 ```bash
-git clone https://github.com/slawek19926/Vitals.git
+git clone https://github.com/nateemma/Vitals.git
 cd Vitals
-./build.sh                                   # release → build/Vitals.app
-open build/Vitals.app
+./build.sh                                   # release → build/BarGauge.app
+open build/BarGauge.app
 ./build.sh install                           # build, then copy to /Applications and launch
 ```
 
@@ -133,7 +123,7 @@ Run regression tests with `swift test`, including from a clean checkout without 
 
 `open Package.swift` opens the project in Xcode (scheme `Vitals`). Breakpoints work both in Swift and in the C++ under `Sources/SysCore`.
 
-To package an already built, signed app as a drag-and-drop installer, run `CODESIGN_IDENTITY="Apple Development: Jane Doe (TEAMID)" ./dmg.sh`. It creates `build/Vitals-<version>.dmg` and a SHA-256 checksum, verifies the app inside the mounted image, and leaves the app version unchanged. The DMG contains `Vitals.app` and a shortcut to `/Applications`. Keep the ZIP asset when publishing releases: the in-app updater uses ZIP archives.
+To package an already built, signed app as a drag-and-drop installer, run `CODESIGN_IDENTITY="Apple Development: Jane Doe (TEAMID)" ./dmg.sh`. It creates `build/BarGauge-<version>.dmg` and a SHA-256 checksum, verifies the app inside the mounted image, and leaves the app version unchanged. The DMG contains `BarGauge.app` and a shortcut to `/Applications`. Keep the ZIP asset when publishing releases: the in-app updater uses ZIP archives.
 
 ## How it works
 
@@ -155,23 +145,11 @@ The app sends no data anywhere. Its only network request asks the GitHub API for
 
 ## Support
 
-Vitals is free and will stay free. What I am collecting for is one specific thing: an **Apple Developer Program membership, $99 a year**.
-
-Without it, releases are signed with a development certificate, so macOS greets them with “Apple cannot verify this app is free of malware”, and the privileged helper only installs in a build made from source. With the membership you get:
-
-- signed and notarized releases that open with one click, with no warnings and no `xattr` tricks,
-- a helper that works straight from the downloaded package — full process data and power counters without a password at every launch,
-- installation through `brew install --cask vitals`, since Homebrew does not accept packages without notarization.
-
-Every contribution goes to that and nothing else. Once a year is covered, I buy the membership and publish a notarized release; anything extra funds the next year.
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/slawek19926)
-
-Not in the mood to donate? A star on the repository, a bug report or a word to a friend helps too — with reach rather than money, but it helps.
+BarGauge itself takes no donations. If you find it useful, please support Sławomir Sendra, who wrote [Vitals](https://github.com/slawek19926/Vitals), the app it is built on: [ko-fi.com/slawek19926](https://ko-fi.com/slawek19926).
 
 ## License
 
-© 2026 Sławomir Sendra. The code is available under the [GNU GPL v3](LICENSE).
+Vitals © 2026 Sławomir Sendra; changes in this fork by Philip Price. The code is available under the [GNU GPL v3](LICENSE).
 
 - You may use, study, modify and redistribute it — including in your own projects.
 - If you distribute your own version, you must publish its full source under the same license. A closed, commercial product built on this code is not allowed.

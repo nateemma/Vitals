@@ -230,7 +230,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         hotkeySwitch.state = prefs.hotkeyEnabled ? .on : .off
         hotkeySwitch.target = self; hotkeySwitch.action = #selector(hotkeyChanged)
         row(start, "Skrót globalny", hotkeySwitch,
-            hint: "Skrót pokazuje okno Vitals z dowolnej aplikacji, a gdy okno jest na wierzchu – chowa je. Działa tylko przy uruchomionej aplikacji, więc warto włączyć start po zalogowaniu.")
+            hint: "Skrót pokazuje okno BarGauge z dowolnej aplikacji, a gdy okno jest na wierzchu – chowa je. Działa tylko przy uruchomionej aplikacji, więc warto włączyć start po zalogowaniu.")
         hotkeyPopup.addItems(withTitles: HotkeyCombo.allCases.map { $0.title })
         hotkeyPopup.selectItem(at: min(prefs.hotkeyCombo, HotkeyCombo.allCases.count - 1))
         hotkeyPopup.target = self; hotkeyPopup.action = #selector(hotkeyChanged)
@@ -240,12 +240,12 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         quickActionButton.target = self; quickActionButton.action = #selector(quickActionToggled)
         updateQuickActionButton()
         row(start, "Skrót działający po zamknięciu", quickActionButton,
-            hint: "Instaluje akcję szybką „Pokaż Vitals”. Skrót przypisany jej w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta.")
+            hint: "Instaluje akcję szybką „Pokaż BarGauge”. Skrót przypisany jej w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe → Usługi uruchamia aplikację nawet wtedy, gdy jest całkiem zamknięta.")
 
         loginSwitch.state = LoginItem.isEnabled ? .on : .off
         loginSwitch.target = self; loginSwitch.action = #selector(loginItemChanged)
         row(start, "Uruchamiaj po zalogowaniu", loginSwitch,
-            hint: "System uruchamia Vitals w tle po zalogowaniu. Pozycję można też cofnąć w Ustawieniach systemowych → Ogólne → Elementy logowania.")
+            hint: "System uruchamia BarGauge w tle po zalogowaniu. Pozycję można też cofnąć w Ustawieniach systemowych → Ogólne → Elementy logowania.")
         loginStatus.stringValue = L("Stan") + ": " + LoginItem.statusText
         start.add(loginStatus)
         backgroundSwitch.state = prefs.keepRunning ? .on : .off
@@ -503,7 +503,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
         }
         guard installed else { return }
         a.messageText = L("Akcja szybka zainstalowana")
-        a.informativeText = L("Przypisz jej kombinację klawiszy: Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Usługi → Ogólne → „Pokaż Vitals”.")
+        a.informativeText = L("Przypisz jej kombinację klawiszy: Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Usługi → Ogólne → „Pokaż BarGauge”.")
         a.addButton(withTitle: L("Otwórz ustawienia skrótów"))
         a.addButton(withTitle: L("Później"))
         if a.runModal() == .alertFirstButtonReturn { QuickAction.openShortcutSettings() }
@@ -600,7 +600,7 @@ final class SettingsViewController: NSViewController, NSTableViewDataSource, NST
     @objc private func copyVersion() {
         let hw = Monitor.shared.hardware
         let text = """
-        Vitals \(AppVersion.full) (\(L("zbudowano")) \(AppVersion.buildDate))
+        BarGauge \(AppVersion.full) (\(L("zbudowano")) \(AppVersion.buildDate))
         \(hw.marketingName) \(hw.model) · \(hw.cpuBrand) · \(Fmt.bytes(hw.memTotal, precision: 0))
         macOS \(hw.osVersion) (\(hw.osBuild)) · \(hw.kernel)
         \(L("Pomocnik")): \(HelperClient.shared.statusText)

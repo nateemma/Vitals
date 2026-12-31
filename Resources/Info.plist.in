@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
-	<key>CFBundleExecutable</key><string>Vitals</string>
-	<key>CFBundleIdentifier</key><string>online.equishow.vitals</string>
+	<key>CFBundleExecutable</key><string>BarGauge</string>
+	<key>CFBundleIdentifier</key><string>io.github.nateemma.bargauge</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-	<key>CFBundleName</key><string>Vitals</string>
-	<key>CFBundleDisplayName</key><string>Vitals</string>
+	<key>CFBundleName</key><string>BarGauge</string>
+	<key>CFBundleDisplayName</key><string>BarGauge</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>@SHORT_VERSION@</string>
 	<key>CFBundleVersion</key><string>@BUILD@</string>
@@ -16,11 +16,11 @@
 	<key>LSUIElement</key><true/>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
-	<key>NSHumanReadableCopyright</key><string>© 2026 Sławomir Sendra · GNU GPL v3</string>
+	<key>NSHumanReadableCopyright</key><string>Based on Vitals © 2026 Sławomir Sendra · modified by Philip Price · GNU GPL v3</string>
 	<key>SMPrivilegedExecutables</key>
 	<dict>
-		<key>online.equishow.vitals.helper</key>
-		<string>anchor apple generic and identifier "online.equishow.vitals.helper" and certificate leaf[subject.OU] = "@TEAMID@"</string>
+		<key>io.github.nateemma.bargauge.helper</key>
+		<string>anchor apple generic and identifier "io.github.nateemma.bargauge.helper" and certificate leaf[subject.OU] = "@TEAMID@"</string>
 	</dict>
 </dict>
 </plist>

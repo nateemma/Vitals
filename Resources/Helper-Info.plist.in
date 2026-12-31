@@ -2,14 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleIdentifier</key><string>online.equishow.vitals.helper</string>
+	<key>CFBundleIdentifier</key><string>io.github.nateemma.bargauge.helper</string>
 	<key>CFBundleName</key><string>MacTaskManagerHelper</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleVersion</key><string>@BUILD@</string>
 	<key>CFBundleShortVersionString</key><string>@SHORT_VERSION@</string>
 	<key>SMAuthorizedClients</key>
 	<array>
-		<string>anchor apple generic and identifier "online.equishow.vitals" and certificate leaf[subject.OU] = "@TEAMID@"</string>
+		<string>anchor apple generic and identifier "io.github.nateemma.bargauge" and certificate leaf[subject.OU] = "@TEAMID@"</string>
 	</array>
 </dict>
 </plist>

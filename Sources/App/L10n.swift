@@ -39,7 +39,7 @@ enum L10n {
     static let catalog: LocalizationCatalog = {
         do { return try LocalizationCatalog.load(from: catalogDirectory) }
         catch {
-            NSLog("Vitals localization catalog: %@", error.localizedDescription)
+            NSLog("BarGauge localization catalog: %@", error.localizedDescription)
             return .empty
         }
     }()

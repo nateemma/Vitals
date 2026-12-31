@@ -1,8 +1,8 @@
-# Contributing to Vitals
+# Contributing to BarGauge
 
-Thanks for helping improve Vitals.
+Thanks for helping improve BarGauge.
 
-Vitals is a native macOS system monitor built with Swift, AppKit and C++17. Contributions are welcome in the form of bug reports, reproducible test cases, documentation improvements, performance work and pull requests.
+BarGauge is a native macOS system monitor built with Swift, AppKit and C++17. Contributions are welcome in the form of bug reports, reproducible test cases, documentation improvements, performance work and pull requests.
 
 ## Before opening an issue
 
@@ -10,7 +10,7 @@ Please check whether the problem has already been reported. When reporting a bug
 
 - macOS version
 - Mac model and Apple silicon generation
-- Vitals version
+- BarGauge version
 - exact steps to reproduce
 - expected and actual behavior
 - whether the privileged helper is enabled
@@ -27,10 +27,10 @@ Requirements:
 - Swift 5.9+
 
 ```bash
-git clone https://github.com/slawek19926/Vitals.git
+git clone https://github.com/nateemma/Vitals.git
 cd Vitals
 ./build.sh
-open build/Vitals.app
+open build/BarGauge.app
 ```
 
 `open Package.swift` opens the project in Xcode.
@@ -45,7 +45,7 @@ open build/Vitals.app
 
 ## Pull requests
 
-For new languages or translation corrections, see [Adding and maintaining Vitals languages](docs/localization.md).
+For new languages or translation corrections, see [Adding and maintaining BarGauge languages](docs/localization.md).
 Translations live in a CSV catalog; the localization tool creates draft languages,
 reports missing strings and validates them before they become selectable.
 

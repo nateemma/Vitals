@@ -201,7 +201,7 @@ final class HealthViewController: NSViewController, NSTableViewDataSource, NSTab
 
     private func presentInfo(_ text: String) {
         let a = NSAlert()
-        a.messageText = "Vitals"
+        a.messageText = "BarGauge"
         a.informativeText = text
         a.addButton(withTitle: "OK")
         a.runModal()

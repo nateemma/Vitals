@@ -446,9 +446,9 @@ final class Monitor {
     /// Ile procesów zapamiętujemy w każdej próbce
     private let historyTopCount = 30
     private(set) var memoryDescription = ""   // np. "LPDDR5 · Hynix" (system_profiler)
-    private let queue = DispatchQueue(label: "online.equishow.vitals.sampler", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "io.github.nateemma.bargauge.sampler", qos: .userInitiated)
     /// Kosztowne odczyty (SMC ~90 ms, XPC do pomocnika) idą osobno, żeby nie rozjeżdżać rytmu próbkowania
-    private let auxQueue = DispatchQueue(label: "online.equishow.vitals.aux", qos: .utility)
+    private let auxQueue = DispatchQueue(label: "io.github.nateemma.bargauge.aux", qos: .utility)
     private var auxTimer: DispatchSourceTimer?
     private var auxBusy = false
     private var timer: DispatchSourceTimer?

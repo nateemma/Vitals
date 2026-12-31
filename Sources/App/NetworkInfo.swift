@@ -127,7 +127,7 @@ enum NetInfo {
 
     /// Interfejs przypisany do usługi (np. utun4) czytany z SCDynamicStore
     private static func interfaceOfService(_ id: String) -> String? {
-        guard let store = SCDynamicStoreCreate(nil, "online.equishow.vitals" as CFString, nil, nil) else { return nil }
+        guard let store = SCDynamicStoreCreate(nil, "io.github.nateemma.bargauge" as CFString, nil, nil) else { return nil }
         for proto in ["IPv4", "IPv6"] {
             let key = "State:/Network/Service/\(id)/\(proto)" as CFString
             if let d = SCDynamicStoreCopyValue(store, key) as? [String: Any],
@@ -153,7 +153,7 @@ enum NetInfo {
 
     /// Szuka w SCDynamicStore usługi przypisanej do interfejsu i jej nazwy użytkownika
     private static func serviceFromStore(_ bsd: String) -> VPNService? {
-        guard let store = SCDynamicStoreCreate(nil, "online.equishow.vitals.vpn" as CFString, nil, nil),
+        guard let store = SCDynamicStoreCreate(nil, "io.github.nateemma.bargauge.vpn" as CFString, nil, nil),
               let keys = SCDynamicStoreCopyKeyList(store, "State:/Network/Service/.*/IPv[46]" as CFString) as? [String]
         else { return nil }
         for key in keys {
@@ -219,7 +219,7 @@ enum NetInfo {
     /// Router, DNS, domeny i dzierżawa DHCP dla wskazanego interfejsu
     static func ipConfig(for bsd: String) -> IPConfig {
         var cfg = IPConfig()
-        guard let store = SCDynamicStoreCreate(nil, "online.equishow.vitals.ip" as CFString, nil, nil) else { return cfg }
+        guard let store = SCDynamicStoreCreate(nil, "io.github.nateemma.bargauge.ip" as CFString, nil, nil) else { return cfg }
         if let global = SCDynamicStoreCopyValue(store, "State:/Network/Global/IPv4" as CFString) as? [String: Any] {
             cfg.isPrimary = (global["PrimaryInterface"] as? String) == bsd
             if cfg.isPrimary { cfg.router = global["Router"] as? String }
@@ -304,7 +304,7 @@ enum NetInfo {
 
     /// Nazwa usługi sieciowej z konfiguracji systemu (to, co widać w Ustawieniach sieci)
     static func serviceName(for bsd: String) -> String? {
-        guard let prefs = SCPreferencesCreate(nil, "online.equishow.vitals" as CFString, nil),
+        guard let prefs = SCPreferencesCreate(nil, "io.github.nateemma.bargauge" as CFString, nil),
               let set = SCNetworkSetCopyCurrent(prefs),
               let services = SCNetworkSetCopyServices(set) as? [SCNetworkService] else { return nil }
         for svc in services {

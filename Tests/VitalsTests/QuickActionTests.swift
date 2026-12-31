@@ -2,7 +2,7 @@ import XCTest
 @testable import Vitals
 
 final class QuickActionTests: XCTestCase {
-    private let legacyNames = ["Pokaż Vitals", "Show Vitals", "显示 Vitals"]
+    private let legacyNames = ["Pokaż BarGauge", "Show BarGauge", "显示 BarGauge"]
 
     private func withServices(_ body: (URL) throws -> Void) throws {
         let fm = FileManager.default
@@ -59,7 +59,7 @@ final class QuickActionTests: XCTestCase {
             try withServices { services in
                 _ = try createLegacyVariants(in: services)
                 try QuickAction.install(in: services, language: language)
-                let title = L10n.t("Pokaż Vitals", language: language)
+                let title = L10n.t("Pokaż BarGauge", language: language)
                 let destination = services.appendingPathComponent(title + ".workflow", isDirectory: true)
                 XCTAssertEqual(QuickAction.installedURLs(in: services), [destination])
                 XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: services.path), [title + ".workflow"])
@@ -78,7 +78,7 @@ final class QuickActionTests: XCTestCase {
         try withServices { services in
             for language in [AppLanguage.polish, .english, .simplifiedChinese, .polish] {
                 try QuickAction.install(in: services, language: language)
-                let name = L10n.t("Pokaż Vitals", language: language) + ".workflow"
+                let name = L10n.t("Pokaż BarGauge", language: language) + ".workflow"
                 XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: services.path), [name])
                 XCTAssertEqual(QuickAction.installedURLs(in: services).count, 1)
             }

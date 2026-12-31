@@ -109,13 +109,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let bar = NSMenu()
 
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: L("O programie Vitals"), action: #selector(showAbout), keyEquivalent: "")
+        appMenu.addItem(withTitle: L("O programie BarGauge"), action: #selector(showAbout), keyEquivalent: "")
         appMenu.addItem(withTitle: L("Sprawdź aktualizacje…"), action: #selector(checkForUpdates), keyEquivalent: "")
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: L("Ustawienia…"), action: #selector(openSettings), keyEquivalent: ",")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: L("Ukryj Vitals"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(withTitle: L("Zakończ Vitals"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: L("Ukryj BarGauge"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: L("Zakończ BarGauge"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let appItem = NSMenuItem(); appItem.submenu = appMenu; bar.addItem(appItem)
 
         let proc = NSMenu(title: L("Proces"))
@@ -268,12 +268,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @objc func showAbout() {
         let hw = Monitor.shared.hardware
         NSApp.orderFrontStandardAboutPanel(options: [
-            .applicationName: "Vitals",
+            .applicationName: "BarGauge",
             .applicationVersion: AppVersion.short,
             .version: "\(AppVersion.build)",
             .credits: NSAttributedString(string: L("Monitor procesów i sprzętu dla macOS.") + "\nSwift + AppKit, " + L("pomiary") + ": libproc, Mach, sysctl, IOKit, SMC, IOReport.\n"
                                         + L("Wersja") + " \(AppVersion.full) · " + L("zbudowano") + " \(AppVersion.buildDate)\n\(hw.model) · macOS \(hw.osVersion)\n\n"
-                                        + "© 2026 Sławomir Sendra · " + L("licencja GNU GPL v3 lub nowsza, bez żadnej gwarancji.")),
+                                        + "BarGauge · Philip Price · github.com/nateemma/Vitals\nVitals © 2026 Sławomir Sendra · " + L("licencja GNU GPL v3 lub nowsza, bez żadnej gwarancji.")),
         ])
     }
 

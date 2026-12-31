@@ -5,10 +5,10 @@ public enum AppVersion {
     public static let major = 1
     public static let minor = 2
     public static let patch = 5
-    public static let build = 158
+    public static let build = 159
     /// „1.1.0” – wersja widoczna dla użytkownika
     public static let short = "1.2.5"
     /// „1.1.0.123” – wersja z numerem kompilacji
-    public static let full = "1.2.5.158"
-    public static let buildDate = "2026-12-29 07:45"
+    public static let full = "1.2.5.159"
+    public static let buildDate = "2026-12-29 08:33"
 }

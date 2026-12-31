@@ -1,8 +1,8 @@
 // HelperKit.swift - wspólny protokół XPC i typy danych między aplikacją a pomocnikiem uprzywilejowanym
 import Foundation
 
-public let helperMachService = "online.equishow.vitals.helper"
-public let helperPlistName = "online.equishow.vitals.helper.plist"
+public let helperMachService = "io.github.nateemma.bargauge.helper"
+public let helperPlistName = "io.github.nateemma.bargauge.helper.plist"
 public let helperVersion = AppVersion.full
 
 @objc public protocol HelperProtocol {

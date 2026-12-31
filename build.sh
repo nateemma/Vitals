@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Buduje aplikację i składa bundle build/Vitals.app
+# Buduje aplikację i składa bundle build/BarGauge.app
 set -e
 cd "$(dirname "$0")"
 # ./build.sh [install] [release|debug] – "install" also copies the app to /Applications
@@ -55,15 +55,16 @@ sed -e "s/@TEAMID@/$TEAMID/g" -e "s/@SHORT_VERSION@/$SHORT_VERSION/g" -e "s/@BUI
 swift build -c "$CONFIG"
 BIN=$(swift build -c "$CONFIG" --show-bin-path)
 "$BIN/LocalizationTool" validate --catalog Sources/App/Localization
-APP="build/Vitals.app"
+APP="build/BarGauge.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/Vitals" "$APP/Contents/MacOS/"
-cp "$BIN/VitalsHelper" "$APP/Contents/MacOS/"
+# SwiftPM products keep the upstream names, which keeps merges from Vitals simple
+cp "$BIN/Vitals" "$APP/Contents/MacOS/BarGauge"
+cp "$BIN/VitalsHelper" "$APP/Contents/MacOS/BarGaugeHelper"
 mkdir -p "$APP/Contents/Library/LaunchDaemons" "$APP/Contents/Library/LaunchServices"
-cp Resources/online.equishow.vitals.helper.plist "$APP/Contents/Library/LaunchDaemons/"
+cp Resources/io.github.nateemma.bargauge.helper.plist "$APP/Contents/Library/LaunchDaemons/"
 # SMJobBless: pomocnik pod nazwą etykiety w Contents/Library/LaunchServices
-cp "$BIN/VitalsHelper" "$APP/Contents/Library/LaunchServices/online.equishow.vitals.helper"
+cp "$BIN/VitalsHelper" "$APP/Contents/Library/LaunchServices/io.github.nateemma.bargauge.helper"
 cp Resources/gen/Info.plist "$APP/Contents/Info.plist"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cp -R "$BIN/Vitals_Vitals.bundle" "$APP/Contents/Resources/"
@@ -71,22 +72,22 @@ cp -R "$BIN/Vitals_Vitals.bundle" "$APP/Contents/Resources/"
 # Podpis: ustaw CODESIGN_IDENTITY="Apple Development: Imię Nazwisko (TEAMID)" aby pomocnik w tle (SMAppService) mógł być zatwierdzony.
 # Bez certyfikatu pakiet dostaje podpis ad-hoc (aplikacja działa, ale macOS odrzuci rejestrację LaunchDaemon).
 ID="${CODESIGN_IDENTITY:--}"
-codesign --force --options runtime --sign "$ID" --identifier online.equishow.vitals.helper "$APP/Contents/MacOS/VitalsHelper"
-codesign --force --options runtime --sign "$ID" --identifier online.equishow.vitals.helper "$APP/Contents/Library/LaunchServices/online.equishow.vitals.helper"
-codesign --force --options runtime --sign "$ID" --identifier online.equishow.vitals "$APP"
+codesign --force --options runtime --sign "$ID" --identifier io.github.nateemma.bargauge.helper "$APP/Contents/MacOS/BarGaugeHelper"
+codesign --force --options runtime --sign "$ID" --identifier io.github.nateemma.bargauge.helper "$APP/Contents/Library/LaunchServices/io.github.nateemma.bargauge.helper"
+codesign --force --options runtime --sign "$ID" --identifier io.github.nateemma.bargauge "$APP"
 [ "$ID" = "-" ] && echo "Podpis ad-hoc (brak CODESIGN_IDENTITY) – pomocnik w tle wymaga certyfikatu Apple Development." || echo "Podpisano: $ID"
 echo "Gotowe: $APP ($FULL_VERSION)"
 if [ "$INSTALL" = "1" ]; then
-  DEST="/Applications/Vitals.app"
+  DEST="/Applications/BarGauge.app"
   # Quit a running copy, replace the bundle whole (ditto keeps the signature intact), relaunch
-  if pgrep -x Vitals >/dev/null; then
-    osascript -e 'quit app id "online.equishow.vitals"' >/dev/null 2>&1 || true
-    for i in {1..50}; do pgrep -x Vitals >/dev/null || break; sleep 0.2; done
-    pgrep -x Vitals >/dev/null && { echo "Vitals is still running – quit it and retry." >&2; exit 1; }
+  if pgrep -x BarGauge >/dev/null; then
+    osascript -e 'quit app id "io.github.nateemma.bargauge"' >/dev/null 2>&1 || true
+    for i in {1..50}; do pgrep -x BarGauge >/dev/null || break; sleep 0.2; done
+    pgrep -x BarGauge >/dev/null && { echo "BarGauge is still running – quit it and retry." >&2; exit 1; }
   fi
   rm -rf "$DEST"
   ditto "$APP" "$DEST"
-  # Drop the build copy, otherwise Launchpad and Spotlight list Vitals twice
+  # Drop the build copy, otherwise Launchpad and Spotlight list BarGauge twice
   LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
   "$LSREGISTER" -u "$PWD/$APP" || true
   rm -rf "$APP"

@@ -53,8 +53,8 @@ enum UpdateError: LocalizedError {
 final class Updater {
     static let shared = Updater()
 
-    /// Repozytorium z wydaniami. Wydanie musi mieć załącznik ZIP z pakietem Vitals.app.
-    static let repository = "slawek19926/Vitals"
+    /// Repozytorium z wydaniami. Wydanie musi mieć załącznik ZIP z pakietem BarGauge.app.
+    static let repository = "nateemma/Vitals"
 
     private var checking = false
     private var installing = false
@@ -99,7 +99,7 @@ final class Updater {
         let url = URL(string: "https://api.github.com/repos/\(Self.repository)/releases/latest")!
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        req.setValue("Vitals/\(AppVersion.full)", forHTTPHeaderField: "User-Agent")
+        req.setValue("BarGauge/\(AppVersion.full)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { data, response, error in
             let finish: (Result<Release, Error>) -> Void = { r in DispatchQueue.main.async { done(r) } }
             if let error { return finish(.failure(error)) }
@@ -191,8 +191,8 @@ final class Updater {
         let fm = FileManager.default
         let parent = destination.deletingLastPathComponent()
         let id = UUID().uuidString
-        let staged = parent.appendingPathComponent(".Vitals-staged-\(id).app")
-        let backup = parent.appendingPathComponent("Vitals-previous-\(id).app")
+        let staged = parent.appendingPathComponent(".BarGauge-staged-\(id).app")
+        let backup = parent.appendingPathComponent("BarGauge-previous-\(id).app")
         var prepared = false
         defer {
             if !prepared { try? fm.removeItem(at: staged); try? fm.removeItem(at: work) }
@@ -258,7 +258,7 @@ final class Updater {
     private func showProgress(_ text: String) -> NSWindow {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 90),
                          styleMask: [.titled], backing: .buffered, defer: false)
-        w.title = "Vitals"
+        w.title = "BarGauge"
         let label = Label.make(text, size: 12)
         let bar = NSProgressIndicator()
         bar.style = .bar

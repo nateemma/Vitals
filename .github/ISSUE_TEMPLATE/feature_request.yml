@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement or new capability for Vitals
+description: Suggest an improvement or new capability for BarGauge
 title: "[Feature] "
 labels: ["enhancement"]
 body:
@@ -14,7 +14,7 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-      description: Describe how you would like Vitals to handle it.
+      description: Describe how you would like BarGauge to handle it.
     validations:
       required: true
   - type: textarea

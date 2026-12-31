@@ -1,4 +1,4 @@
-# Adding and maintaining Vitals languages
+# Adding and maintaining BarGauge languages
 
 The translation catalog is [translations.csv](../Sources/App/Localization/translations.csv).
 Language definitions are in [languages.json](../Sources/App/Localization/languages.json).

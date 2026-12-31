@@ -116,7 +116,7 @@ final class LocalizationCatalogTests: XCTestCase {
         try CSV.encode([
             ["id", "en", "legacy_key"],
             ["page.summary", "Summary", "Podsumowanie"],
-            ["action.show_vitals", "Show Vitals", "Pokaż Vitals"],
+            ["action.show_vitals", "Show BarGauge", "Pokaż BarGauge"],
             ["privacy.location_usage", "Location access", ""],
             ["privacy.bluetooth_usage", "Bluetooth scanning", ""]
         ]).write(to: root.appendingPathComponent("translations.csv"), atomically: true, encoding: .utf8)
