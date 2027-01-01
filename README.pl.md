@@ -105,8 +105,8 @@ Bez certyfikatu pakiet dostaje podpis ad-hoc: aplikacja działa, ale pomocnika n
 Wymagane: Xcode 15+ (Swift 5.9+). Bez zależności zewnętrznych.
 
 ```bash
-git clone https://github.com/nateemma/Vitals.git
-cd Vitals
+git clone https://github.com/nateemma/BarGauge.git
+cd BarGauge
 ./build.sh                                   # release → build/BarGauge.app
 open build/BarGauge.app
 ./build.sh install                           # buduje, kopiuje do /Applications i uruchamia

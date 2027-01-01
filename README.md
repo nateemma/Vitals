@@ -105,8 +105,8 @@ Without a certificate the bundle gets an ad-hoc signature: the app runs, but the
 Requires Xcode 15+ (Swift 5.9+). No external dependencies.
 
 ```bash
-git clone https://github.com/nateemma/Vitals.git
-cd Vitals
+git clone https://github.com/nateemma/BarGauge.git
+cd BarGauge
 ./build.sh                                   # release → build/BarGauge.app
 open build/BarGauge.app
 ./build.sh install                           # build, then copy to /Applications and launch

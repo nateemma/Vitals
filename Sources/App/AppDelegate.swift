@@ -273,7 +273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             .version: "\(AppVersion.build)",
             .credits: NSAttributedString(string: L("Monitor procesów i sprzętu dla macOS.") + "\nSwift + AppKit, " + L("pomiary") + ": libproc, Mach, sysctl, IOKit, SMC, IOReport.\n"
                                         + L("Wersja") + " \(AppVersion.full) · " + L("zbudowano") + " \(AppVersion.buildDate)\n\(hw.model) · macOS \(hw.osVersion)\n\n"
-                                        + "BarGauge · Philip Price · github.com/nateemma/Vitals\nVitals © 2026 Sławomir Sendra · " + L("licencja GNU GPL v3 lub nowsza, bez żadnej gwarancji.")),
+                                        + "BarGauge · Philip Price · github.com/nateemma/BarGauge\nVitals © 2026 Sławomir Sendra · " + L("licencja GNU GPL v3 lub nowsza, bez żadnej gwarancji.")),
         ])
     }
 

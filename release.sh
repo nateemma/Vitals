@@ -10,7 +10,7 @@
 set -e
 cd "$(dirname "$0")"
 
-REPO="nateemma/Vitals"     # musi być zgodne z Updater.repository w Sources/App/Updater.swift
+REPO="nateemma/BarGauge"     # musi być zgodne z Updater.repository w Sources/App/Updater.swift
 PUBLISH=0
 NOTES=""
 while [ $# -gt 0 ]; do

@@ -54,7 +54,7 @@ final class Updater {
     static let shared = Updater()
 
     /// Repozytorium z wydaniami. Wydanie musi mieć załącznik ZIP z pakietem BarGauge.app.
-    static let repository = "nateemma/Vitals"
+    static let repository = "nateemma/BarGauge"
 
     private var checking = false
     private var installing = false

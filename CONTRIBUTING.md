@@ -27,8 +27,8 @@ Requirements:
 - Swift 5.9+
 
 ```bash
-git clone https://github.com/nateemma/Vitals.git
-cd Vitals
+git clone https://github.com/nateemma/BarGauge.git
+cd BarGauge
 ./build.sh
 open build/BarGauge.app
 ```
